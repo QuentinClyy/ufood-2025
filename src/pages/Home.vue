@@ -33,59 +33,89 @@
                   <span v-if="sortKey === 'priceRange'"> {{ sortOrder === 1 ? '🠕' : '🠗' }} </span>
                 </th>
                 <th class="px-4 py-2 select-none">Ouvert</th>
+                <th class="px-4 py-2 select-none"></th>
               </tr>
             </thead>
             <tbody>
-              <tr
-                v-for="(restaurant, index) in restaurantsList"
-                :key="index"
-                type="button"
-                class="dark:text-white hover:cursor-pointer"
-                @click="goToRestaurant(restaurant.name)"
-              >
-                <td class="px-4 py-2 min-w-30">
-                  {{ restaurant.name }}
-                </td>
-                <td class="px-4 py-2 max-w-80 min-w-80">
-                  {{ restaurant.address }}
-                </td>
-                <td class="px-4 py-2 min-w-30">
-                  {{ restaurant.phone }}
-                </td>
-                <td class="px-4 py-2">
-                  <div class="flex items-center -space-x-0.5">
+              <template v-for="(restaurant, index) in restaurantsList" :key="index">
+                <tr
+                  type="button"
+                  class="dark:text-white hover:cursor-pointer"
+                  @click="goToRestaurant(restaurant.name)"
+                >
+                  <td class="px-4 py-2 min-w-30">
+                    {{ restaurant.name }}
+                  </td>
+                  <td class="px-4 py-2 max-w-80 min-w-80">
+                    {{ restaurant.address }}
+                  </td>
+                  <td class="px-4 py-2 min-w-30">
+                    {{ restaurant.phone }}
+                  </td>
+                  <td class="px-4 py-2">
+                    <div class="flex items-center -space-x-0.5">
+                      <span
+                        v-for="i in Math.round(restaurant.rating)"
+                        :key="i"
+                        class="text-yellow-500 px-1 font-bold"
+                        >★</span
+                      >
+                      <span
+                        v-for="i in 5 - Math.round(restaurant.rating)"
+                        :key="i"
+                        class="text-gray-600 px-1 font-bold"
+                        >★</span
+                      >
+                    </div>
+                    {{ restaurant.rating }}/5
+                    <small class="text-gray-500 dark:text-zinc-400">
+                      ({{ restaurant.reviewCount }} avis)
+                    </small>
+                  </td>
+                  <td class="px-4 py-2 max-w-80 min-w-80">
+                    {{ restaurant.genres.join(', ') }}
+                  </td>
+                  <td class="px-4 py-2">
                     <span
-                      v-for="i in Math.round(restaurant.rating)"
-                      :key="i"
-                      class="text-yellow-500 px-1 font-bold"
-                      >★</span
+                      class="ml-2 inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs font-medium text-emerald-700 ring-1 ring-emerald-500/20 dark:text-emerald-300"
                     >
-                    <span
-                      v-for="i in 5 - Math.round(restaurant.rating)"
-                      :key="i"
-                      class="text-gray-600 px-1 font-bold"
-                      >★</span
+                      {{ restaurant.priceRange }}
+                    </span>
+                  </td>
+                  <td class="px-4 py-2">
+                    {{ isOpenNow(restaurant.hours) ? 'Oui' : 'Non' }}
+                  </td>
+                  <td class="px-4 py-2">
+                    <button
+                      @click.stop="toggleExpand(restaurant.name)"
+                      class="px-2 inline-flex items-center gap-1 rounded-full bg-gray-600 text-gray-500 hover:text-gray-900 dark:text-zinc-300 dark:hover:text-white transition-colors duration-200"
                     >
-                  </div>
-                  {{ restaurant.rating }}/5
-                  <small class="text-gray-500 dark:text-zinc-400">
-                    ({{ restaurant.reviewCount }} avis)
-                  </small>
-                </td>
-                <td class="px-4 py-2 max-w-80 min-w-80">
-                  {{ restaurant.genres.join(', ') }}
-                </td>
-                <td class="px-4 py-2">
-                  <span
-                    class="ml-2 inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs font-medium text-emerald-700 ring-1 ring-emerald-500/20 dark:text-emerald-300"
-                  >
-                    {{ restaurant.priceRange }}
-                  </span>
-                </td>
-                <td class="px-4 py-2">
-                  {{ isOpenNow(restaurant.hours) ? 'Oui' : 'Non' }}
-                </td>
-              </tr>
+                      {{ expandedRestaurant === restaurant.name ? '−' : '+' }}
+                    </button>
+                  </td>
+                </tr>
+                <tr
+                  v-if="expandedRestaurant === restaurant.name"
+                  class="bg-gray-50 dark:bg-zinc-800"
+                >
+                  <td colspan="8" class="px-4 py-4 text-gray-700 dark:text-zinc-300">
+                    <div class="flex flex-col gap-2">
+                      <!--                        <ul class="">-->
+                      <!--                          <li v-for="hour in restaurant.hours" :key="hour.day">-->
+                      <!--                            {{ hour.day }}: {{ hour.open }} - {{ hour.close }}-->
+                      <!--                          </li>-->
+                      <!--                        </ul>-->
+                      <!--                        <div class="">-->
+                      <!--                          <img-->
+                      <!--                            :src="restaurant.photos[0]"-->
+                      <!--                            alt="Restaurant photo"-->
+                      <!--                            class="h-60 w-auto rounded-lg"-->
+                      <!--                          />-->
+                      <!--                        </div>-->
+                    </div>
+                  </td>
+                </tr>
+              </template>
             </tbody>
           </table>
         </section>
@@ -98,6 +128,9 @@
 <script>
 import { router } from '@/router/index.js'
 import { isValidFloatingPointNumber } from 'jsdom/lib/jsdom/living/helpers/strings.js'
+import Api from '@/services/api.js'
+
+const api = new Api()
 
 export default {
   name: 'Home',
@@ -105,6 +138,7 @@ export default {
     return {
       sortOrder: 1,
       sortKey: '',
+      expandedRestaurant: null,
       restaurantsList: [],
       restaurants: [
         {
@@ -174,7 +208,8 @@ export default {
     this.fetchRestaurants()
   },
   methods: {
-    fetchRestaurants() {
+    async fetchRestaurants() {
+      this.restaurants = this.restaurants ? this.restaurants : await api.foo()
       this.restaurantsList = this.restaurants
     },
     sort(key) {
@@ -239,6 +274,14 @@ export default {
     parseTime(time) {
       const [hour, minute] = time.split(':').map(Number)
       return hour * 60 + minute
+    },
+    toggleExpand(restaurantName) {
+      console.error('expanded', restaurantName)
+      if (this.expandedRestaurant === restaurantName) {
+        this.expandedRestaurant = null
+      } else {
+        this.expandedRestaurant = restaurantName
+      }
     },
   },
 }
