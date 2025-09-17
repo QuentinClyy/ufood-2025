@@ -1,4 +1,4 @@
-export default class Api {
+export default class RestaurantService {
   constructor() {
     this.baseURL = 'https://ufoodapi.herokuapp.com'
     this.token =
@@ -10,7 +10,7 @@ export default class Api {
   }
 
   async getRestaurants() {
-    const response = await fetch(`${this.baseURL}/restaurants?limit=20`, {
+    const response = await fetch(`${this.baseURL}/restaurants?limit=200`, {
       headers: {
         authorization: `${this.token}`,
       },

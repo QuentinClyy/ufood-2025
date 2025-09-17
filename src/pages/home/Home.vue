@@ -129,9 +129,9 @@
 <script>
 import { router } from '@/router/index.js'
 import { isValidFloatingPointNumber } from 'jsdom/lib/jsdom/living/helpers/strings.js'
-import Api from '@/services/api.js'
+import RestaurantService from '@/services/restaurant.service.js'
 
-const api = new Api()
+const restaurantService = new RestaurantService()
 
 export default {
   name: 'Home',
@@ -149,7 +149,7 @@ export default {
   },
   methods: {
     async fetchRestaurants() {
-      const data = await api.getRestaurants()
+      const data = await restaurantService.getRestaurants()
       this.restaurants = data.items
       this.restaurantsList = this.restaurants
     },
