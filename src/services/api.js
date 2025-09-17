@@ -28,4 +28,14 @@ export default class Api {
 
     return await response.json()
   }
+
+  async getUserVisits(userId) {
+    const response = await fetch(`${this.baseURL}/users/${userId}/restaurants/visits`, {
+      headers: {
+        authorization: `${this.token}`,
+      },
+    })
+
+    return await response.json()
+  }
 }
