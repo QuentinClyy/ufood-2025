@@ -18,4 +18,14 @@ export default class Api {
 
     return await response.json()
   }
+
+  async getRestaurantById(restaurantId) {
+    const response = await fetch(`${this.baseURL}/restaurants/${restaurantId}`, {
+      headers: {
+        authorization: `${this.token}`,
+      },
+    })
+
+    return await response.json()
+  }
 }
