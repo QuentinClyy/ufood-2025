@@ -7,7 +7,8 @@
         <!-- Search bar -->
         <div class="lg:col-span-6">
           <input
-            class="w-full rounded-2xl bg-gradient-to-r from-gray-900 to-gray-700 px-5 py-3 text-sm font-semibold text-white shadow-sm dark:from-white dark:to-zinc-200 dark:text-gray-900"
+            placeholder="Search..."
+            class="w-full rounded-2xl bg-gradient-to-r dark:from-gray-700 dark:to-gray-700 px-5 py-3 text-sm font-semibold dark:text-white shadow-sm from-white to-zinc-100 text-gray-900"
             @input="search($event)"
           />
         </div>
