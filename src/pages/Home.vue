@@ -13,7 +13,7 @@
         </div>
         <!-- Restaurant List -->
         <section
-          class="lg:col-span-6 relative overflow-hidden border border-gray-200/60 bg-gradient-to-br from-rose-50 via-white to-amber-50 dark:from-zinc-900 dark:via-zinc-900 dark:to-zinc-800 shadow-sm"
+          class="lg:col-span-6 relative overflow-x-scroll border border-gray-200/60 bg-gradient-to-br from-rose-50 via-white to-amber-50 dark:from-zinc-900 dark:via-zinc-900 dark:to-zinc-800 shadow-sm"
         >
           <table class="border-t border-gray-200 text-center table-auto w-full">
             <thead>
@@ -28,9 +28,9 @@
                   <span v-if="sortKey === 'rating'"> {{ sortOrder === 1 ? '🠕' : '🠗' }} </span>
                 </th>
                 <th class="px-4 py-2 select-none">Genres</th>
-                <th class="px-4 py-2 cursor-pointer select-none" @click="sort('priceRange')">
+                <th class="px-4 py-2 cursor-pointer select-none" @click="sort('price_range')">
                   Prix
-                  <span v-if="sortKey === 'priceRange'"> {{ sortOrder === 1 ? '🠕' : '🠗' }} </span>
+                  <span v-if="sortKey === 'price_range'"> {{ sortOrder === 1 ? '🠕' : '🠗' }} </span>
                 </th>
                 <th class="px-4 py-2 select-none">Ouvert</th>
                 <th class="px-4 py-2 select-none"></th>
@@ -41,16 +41,16 @@
                 <tr
                   type="button"
                   class="dark:text-white hover:cursor-pointer"
-                  @click="goToRestaurant(restaurant.name)"
+                  @click="goToRestaurant(restaurant.id)"
                 >
-                  <td class="px-4 py-2 min-w-30">
+                  <td class="px-4 py-2 min-w-30 max-w-60">
                     {{ restaurant.name }}
                   </td>
                   <td class="px-4 py-2 max-w-80 min-w-80">
                     {{ restaurant.address }}
                   </td>
-                  <td class="px-4 py-2 min-w-30">
-                    {{ restaurant.phone }}
+                  <td class="px-4 py-2 min-w-50">
+                    {{ restaurant.tel }}
                   </td>
                   <td class="px-4 py-2">
                     <div class="flex items-center -space-x-0.5">
@@ -67,37 +67,37 @@
                         >★</span
                       >
                     </div>
-                    {{ restaurant.rating }}/5
-                    <small class="text-gray-500 dark:text-zinc-400">
-                      ({{ restaurant.reviewCount }} avis)
-                    </small>
+                    {{ restaurant.rating.toFixed(1) }}/5
                   </td>
-                  <td class="px-4 py-2 max-w-80 min-w-80">
-                    {{ restaurant.genres.join(', ') }}
+                  <td class="px-4 py-2 max-w-80 min-w-50">
+                    <span
+                      v-for="genre in restaurant.genres"
+                      :key="genre"
+                      class="ml-2 inline-flex items-center gap-1 rounded-full bg-fuchsia-500/10 px-2 py-0.5 text-xs font-medium text-fuchsia-700 ring-1 ring-fuchsia-500/20 dark:text-fuchsia-300"
+                    >
+                      {{ genre.charAt(0).toUpperCase() + genre.slice(1) }}
+                    </span>
                   </td>
-                  <td class="px-4 py-2">
+                  <td class="px-4 py-2 min-w-20">
                     <span
                       class="ml-2 inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs font-medium text-emerald-700 ring-1 ring-emerald-500/20 dark:text-emerald-300"
                     >
-                      {{ restaurant.priceRange }}
+                      {{ restaurant.price_range }}
                     </span>
                   </td>
                   <td class="px-4 py-2">
-                    {{ isOpenNow(restaurant.hours) ? 'Oui' : 'Non' }}
+                    {{ isOpenNow(restaurant.opening_hours) ? 'Oui' : 'Non' }}
                   </td>
                   <td class="px-4 py-2">
                     <button
-                      @click.stop="toggleExpand(restaurant.name)"
+                      @click.stop="toggleExpand(restaurant.id)"
                       class="px-2 inline-flex items-center gap-1 rounded-full bg-gray-600 text-gray-500 hover:text-gray-900 dark:text-zinc-300 dark:hover:text-white transition-colors duration-200"
                     >
-                      {{ expandedRestaurant === restaurant.name ? '−' : '+' }}
+                      {{ expandedRestaurant === restaurant.id ? '−' : '+' }}
                     </button>
                   </td>
                 </tr>
-                <tr
-                  v-if="expandedRestaurant === restaurant.name"
-                  class="bg-gray-50 dark:bg-zinc-800"
-                >
+                <tr v-if="expandedRestaurant === restaurant.id" class="bg-gray-50 dark:bg-zinc-800">
                   <td colspan="8" class="px-4 py-4 text-gray-700 dark:text-zinc-300">
                     <div class="flex flex-col gap-2">
                       <!--                        <ul class="">-->
@@ -140,68 +140,7 @@ export default {
       sortKey: '',
       expandedRestaurant: null,
       restaurantsList: [],
-      restaurants: [
-        {
-          name: 'Laurie Raphaël',
-          address: '117 Rue Dalhousie, Québec, QC G1K 9C8',
-          phone: '(418) 692-4555',
-          rating: 4.8,
-          reviewCount: 792,
-          genres: ['Haute gastronomie'],
-          priceRange: '100$+',
-          photos: [
-            'https://laurieraphael.com/wp-content/uploads/2025/04/Publication-LR-1080-x-1350-px-1-1-e1746043496322-700x543.png',
-            'https://laurieraphael.com/wp-content/uploads/2021/08/lr-img-home-header-min.jpg',
-            'https://dynamic-media-cdn.tripadvisor.com/media/photo-o/30/04/2f/ea/ravioli-ouvert-d-omble.jpg?w=900&h=500&s=1',
-            'https://sp-ao.shortpixel.ai/client/to_webp,q_glossy,ret_img/https://sgda.ca/wp-content/uploads/2021/06/Steve-Girard-designer_Laurie-Raphael_4.2_Optiquephoto-marjorieroy_03-copie-1600x1067.jpg',
-            'https://laurieraphael.com/wp-content/uploads/2021/08/lr-img-menus-cocktails-min-2-920x920.jpg',
-          ],
-          hours: [
-            { day: 'Lundi', open: '12:00', close: '22:00' },
-            { day: 'Mardi', open: '12:00', close: '22:00' },
-            { day: 'Mercredi', open: '12:00', close: '22:00' },
-            { day: 'Jeudi', open: '12:00', close: '22:00' },
-            { day: 'Vendredi', open: '12:00', close: '23:00' },
-            { day: 'Samedi', open: '12:00', close: '23:00' },
-            { day: 'Dimanche', open: '12:00', close: '21:00' },
-          ],
-        },
-        {
-          name: 'Restaurant2',
-          address: '123 rue, Québec, QC A1B 2C3',
-          phone: '(418) 232-4323',
-          rating: 3.4,
-          reviewCount: 792,
-          genres: [
-            'Haute gastronomie',
-            'Genre 2',
-            'Genre 3',
-            'Genre 2',
-            'Genre 3',
-            'Genre 2',
-            'Genre 3',
-            'Genre 2',
-            'Genre 3',
-          ],
-          priceRange: '50$+',
-          photos: [
-            'https://laurieraphael.com/wp-content/uploads/2025/04/Publication-LR-1080-x-1350-px-1-1-e1746043496322-700x543.png',
-            'https://laurieraphael.com/wp-content/uploads/2021/08/lr-img-home-header-min.jpg',
-            'https://dynamic-media-cdn.tripadvisor.com/media/photo-o/30/04/2f/ea/ravioli-ouvert-d-omble.jpg?w=900&h=500&s=1',
-            'https://sp-ao.shortpixel.ai/client/to_webp,q_glossy,ret_img/https://sgda.ca/wp-content/uploads/2021/06/Steve-Girard-designer_Laurie-Raphael_4.2_Optiquephoto-marjorieroy_03-copie-1600x1067.jpg',
-            'https://laurieraphael.com/wp-content/uploads/2021/08/lr-img-menus-cocktails-min-2-920x920.jpg',
-          ],
-          hours: [
-            { day: 'Lundi', open: '12:00', close: '22:00' },
-            { day: 'Mardi', open: '12:00', close: '22:00' },
-            { day: 'Mercredi', open: '12:00', close: '22:00' },
-            { day: 'Jeudi', open: '12:00', close: '22:00' },
-            { day: 'Vendredi', open: '12:00', close: '23:00' },
-            { day: 'Samedi', open: '12:00', close: '23:00' },
-            { day: 'Dimanche', open: '12:00', close: '21:00' },
-          ],
-        },
-      ],
+      restaurants: [],
     }
   },
   mounted() {
@@ -209,11 +148,12 @@ export default {
   },
   methods: {
     async fetchRestaurants() {
-      this.restaurants = this.restaurants ? this.restaurants : await api.foo()
+      const data = await api.getRestaurants()
+      this.restaurants = data.items
       this.restaurantsList = this.restaurants
     },
     sort(key) {
-      this.restaurants.sort((a, b) => {
+      this.restaurantsList.sort((a, b) => {
         let valueA = a[key]
         let valueB = b[key]
 
@@ -243,9 +183,8 @@ export default {
 
       this.restaurantsList = this.restaurants.filter((restaurant) => {
         const nameMatches = restaurant.name.toLowerCase().includes(searchTerm.toLowerCase())
-        const priceRangeMatches = restaurant.priceRange
-          .toLowerCase()
-          .includes(searchTerm.toLowerCase())
+        const priceRangeMatches = restaurant.price_range === Number(searchTerm)
+
         const genreMatches = restaurant.genres.some((genre) => {
           return genre.toLowerCase().includes(searchTerm.toLowerCase())
         })
@@ -253,17 +192,19 @@ export default {
         return nameMatches || priceRangeMatches || genreMatches
       })
     },
-    goToRestaurant(restaurantName) {
-      console.log(restaurantName)
-      router.push(`/restaurant`)
+    goToRestaurant(restaurantId) {
+      router.push(`/restaurant/${restaurantId}`)
     },
-    isOpenNow(hours) {
+    isOpenNow(openingHours) {
       const now = new Date()
-      let currentDay = now.toLocaleString('fr-CA', { weekday: 'long' })
-      currentDay = currentDay.charAt(0).toUpperCase() + currentDay.slice(1).toLowerCase()
+      let currentDay = now.toLocaleString('en-US', { weekday: 'long' }).toLowerCase()
       const currentTime = now.getHours() * 60 + now.getMinutes()
 
-      const { open, close } = hours.find((day) => day.day === currentDay)
+      const openingDay = openingHours[currentDay]
+
+      if (!openingDay) return false
+
+      const [open, close] = openingDay.split('-')
       if (!open || !close) return false
 
       const openTime = this.parseTime(open)
@@ -275,13 +216,10 @@ export default {
       const [hour, minute] = time.split(':').map(Number)
       return hour * 60 + minute
     },
-    toggleExpand(restaurantName) {
-      console.error('expanded', restaurantName)
-      if (this.expandedRestaurant === restaurantName) {
-        this.expandedRestaurant = null
-      } else {
-        this.expandedRestaurant = restaurantName
-      }
+    toggleExpand(restaurantId) {
+      this.expandedRestaurant === restaurantId
+        ? (this.expandedRestaurant = null)
+        : (this.expandedRestaurant = restaurantId)
     },
   },
 }
