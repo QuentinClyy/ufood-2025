@@ -1,7 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import Home from '../pages/Home.vue'
-import Restaurant from '../pages/Restaurant.vue'
-import User from '../pages/User.vue'
+import Home from '../pages/home/Home.vue'
+import Restaurant from '../pages/restaurant/Restaurant.vue'
+import User from '../pages/user/User.vue'
 
 const routes = [
   {
@@ -15,7 +15,7 @@ const routes = [
     component: Restaurant,
   },
   {
-    path: '/user',
+    path: '/user/:id',
     name: 'User',
     component: User,
   },

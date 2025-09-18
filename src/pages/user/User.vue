@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-gray-100 dark:bg-zinc-900">
+  <div class="min-h-screen bg-gray-100 dark:bg-zinc-900" v-if="!this.loading">
     <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-10">
       <!-- User Header -->
       <section
@@ -13,7 +13,7 @@
             <p class="mt-2 text-gray-600 dark:text-zinc-300">
               Score :
               <span class="font-semibold text-emerald-600 dark:text-emerald-400">
-                {{ user.score }}
+                {{ user.rating }}
               </span>
             </p>
           </div>
@@ -35,7 +35,9 @@
               class="flex justify-between items-center rounded-xl border border-gray-200 bg-white p-4 shadow-sm hover:shadow-md transition dark:border-zinc-700 dark:bg-zinc-800"
             >
               <div>
-                <p class="text-lg font-semibold text-gray-900 dark:text-white"></p>
+                <p class="text-lg font-semibold text-gray-900 dark:text-white">
+                  {{ visit.restaurantName }}
+                </p>
                 <p class="text-sm text-gray-500 dark:text-zinc-400">Note: {{ visit.rating }}/5</p>
                 <div class="flex items-center -space-x-0.5">
                   <span
@@ -78,34 +80,81 @@
 </template>
 
 <script>
+import VisitService from '@/services/visit.service.js'
+import RestaurantService from '@/services/restaurant.service.js'
 import { router } from '@/router/index.js'
+import UserService from '@/services/user.service.js'
+
+const userService = new UserService()
+const visitService = new VisitService()
+const restaurantService = new RestaurantService()
 
 export default {
   name: 'UserProfile',
   data() {
     return {
       loading: true,
-      user: {
-        id: '5f7cdeee53299a0004b87424',
-        name: 'Alice Dupont',
-        score: 1200,
-        visits: [
-          {
-            restaurant_id: '5f31fc7155d7790550c08b02',
-            user_id: '5f7cdeee53299a0004b87424',
-            comment: 'Mon chien a adoré!',
-            rating: 5,
-            date: '2004-03-03T00:00:00.000Z',
-            id: '5f9890f6d4ade30004a5ddd0',
-          },
-        ],
-      },
+      user: {},
     }
   },
   methods: {
+    async fetchData() {
+      try {
+        const url = window.location.href
+        const id = url.split('/').pop()
+
+        await userService.getUserById(id).then((response) => {
+          this.user = response
+        })
+
+        this.loading = true
+        const visitResponse = await visitService.getVisits(this.user.id)
+
+        this.user.visits = await this.processVisits(visitResponse.items)
+      } catch (error) {
+        console.error('Error fetching user data or restaurants:', error)
+      } finally {
+        this.loading = false
+      }
+    },
+    async processVisits(visits) {
+      const aggregatedData = visits.reduce((acc, visit) => {
+        const existingItemIndex = acc.findIndex(
+          (visitToFind) => visitToFind.restaurant_id === visit.restaurant_id,
+        )
+
+        if (existingItemIndex > -1) {
+          acc[existingItemIndex].count += 1
+          acc[existingItemIndex].comments.push(visit.comment)
+          acc[existingItemIndex].rating = Number(
+            ((acc[existingItemIndex].rating + visit.rating) / 2).toFixed(1),
+          )
+          acc[existingItemIndex].dates.push(visit.date)
+        } else {
+          acc.push({
+            ...visit,
+            comments: [visit.comment],
+            dates: [visit.date],
+            count: 1,
+          })
+        }
+
+        return acc
+      }, [])
+
+      const restaurantPromises = aggregatedData.map(async (visit) => {
+        const restaurant = await restaurantService.getRestaurantById(visit.restaurant_id)
+        return { ...visit, restaurantName: restaurant.name }
+      })
+
+      return await Promise.all(restaurantPromises)
+    },
     goToRestaurant(restaurantId) {
       router.push(`/restaurant/${restaurantId}`)
     },
+  },
+  mounted() {
+    this.fetchData()
   },
 }
 </script>

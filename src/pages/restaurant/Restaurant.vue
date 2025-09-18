@@ -240,12 +240,12 @@
                       class="grid grid-cols-2 items-center gap-y-2 py-1 text-sm sm:text-base"
                     >
                       <strong class="text-gray-900 dark:text-zinc-100">{{
-                        day.charAt(0).toUpperCase() + day.slice(1)
+                        translateDay(day.charAt(0).toUpperCase() + day.slice(1))
                       }}</strong>
                       <span v-if="hours" class="text-gray-700 dark:text-zinc-300">{{
                         parseOpeningHours(hours)
                       }}</span>
-                      <span v-else class="text-gray-700 dark:text-zinc-300">Closed</span>
+                      <span v-else class="text-gray-700 dark:text-zinc-300">Fermé</span>
                     </div>
                   </div>
                 </div>
@@ -424,10 +424,11 @@
 </template>
 
 <script>
-import Api from '@/services/api.js'
+import RestaurantService from '@/services/restaurant.service.js'
+import { translateDay } from '@/util/translate.js'
 
 const googleMapsApiKey = import.meta.env.VITE_APP_GOOGLE_MAPS_API_KEY
-const api = new Api()
+const restaurantService = new RestaurantService()
 
 export default {
   name: 'Restaurant',
@@ -473,11 +474,12 @@ export default {
     },
   },
   methods: {
+    translateDay,
     async fetchRestaurant() {
       const url = window.location.href
       const id = url.split('/').pop()
 
-      const data = await api.getRestaurantById(id)
+      const data = await restaurantService.getRestaurantById(id)
       if (data) {
         this.loading = false
         this.restaurant = data
