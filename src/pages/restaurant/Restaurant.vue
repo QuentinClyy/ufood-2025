@@ -79,7 +79,7 @@
                     v-if="!isFavorite"
                     xmlns="http://www.w3.org/2000/svg"
                     viewBox="0 0 24 24"
-                    class="w-5 h-5 stroke-rose-500 dark:stroke-rose-400 transition-colors duration-200"
+                    class="w-5 h-5 fill-none stroke-rose-500 dark:stroke-rose-400 transition-colors duration-200"
                   >
                     <path
                       stroke-linecap="round"

@@ -16,7 +16,7 @@
               viewBox="0 0 24 24"
               stroke-width="1.5"
               stroke="currentColor"
-              class="w-6 h-6"
+              class="w-6 h-6 fill-none"
             >
               <path
                 stroke-linecap="round"
@@ -159,51 +159,64 @@
               >
                 <img :src="restaurant.pictures[0]" :alt="restaurant.name" />
               </div>
-              <div class="flex items-center justify-start space-x-2 mt-2">
-                <h2
-                  class="text-lg font-semibold text-zinc-900 dark:text-white hover:underline cursor-pointer"
-                  @click="goToRestaurant(restaurant.id)"
-                >
-                  {{ restaurant.name }}
-                </h2>
-                <button
-                  type="button"
-                  class="cursor-pointer inline-flex items-center justify-center w-7 h-7 rounded-xl border border-gray-200 bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:bg-gray-50 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:hover:bg-zinc-700"
-                  @click="toggleIsFavorite(restaurant.id)"
-                  :aria-pressed="restaurant.isFavorite"
-                  aria-label="Toggle favorite"
-                >
-                  <svg
-                    v-if="!restaurant.isFavorite"
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    class="w-5 h-5 stroke-rose-500 dark:stroke-rose-400 transition-colors duration-200"
+              <div class="flex items-center justify-between space-x-2 mt-2">
+                <div class="flex items-center justify-start space-x-2">
+                  <h2
+                    class="text-lg font-semibold text-zinc-900 dark:text-white hover:underline cursor-pointer"
+                    @click="goToRestaurant(restaurant.id)"
                   >
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M4.318 6.318a4.5 4.5 0 0 1 6.364 0L12 7.636l1.318-1.318a4.5
-                         4.5 0 0 1 6.364 6.364L12 21.364l-7.682-7.682a4.5
-                         4.5 0 0 1 0-6.364z"
-                    />
-                  </svg>
+                    {{ restaurant.name }}
+                  </h2>
+                  <button
+                    type="button"
+                    class="cursor-pointer inline-flex items-center justify-center w-7 h-7 rounded-xl border border-gray-200 bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:bg-gray-50 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:hover:bg-zinc-700"
+                    @click="toggleIsFavorite(restaurant.id)"
+                    :aria-pressed="restaurant.isFavorite"
+                    aria-label="Toggle favorite"
+                  >
+                    <svg
+                      v-if="!restaurant.isFavorite"
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      class="w-5 h-5 fill-none stroke-rose-500 dark:stroke-rose-400 transition-colors duration-200"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M4.318 6.318a4.5 4.5 0 0 1 6.364 0L12 7.636l1.318-1.318a4.5
+                           4.5 0 0 1 6.364 6.364L12 21.364l-7.682-7.682a4.5
+                           4.5 0 0 1 0-6.364z"
+                      />
+                    </svg>
 
-                  <!-- filled heart -->
-                  <svg
-                    v-else
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 24 24"
-                    class="w-5 h-5 fill-rose-500 dark:fill-rose-400 transition-colors duration-200"
-                  >
-                    <path
-                      d="M4.318 6.318a4.5 4.5 0 0 1 6.364 0L12 7.636l1.318-1.318a4.5
-                             4.5 0 0 1 6.364 6.364L12 21.364l-7.682-7.682a4.5
-                             4.5 0 0 1 0-6.364z"
-                    />
-                  </svg>
-                </button>
+                    <!-- filled heart -->
+                    <svg
+                      v-else
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 24 24"
+                      class="w-5 h-5 fill-rose-500 dark:fill-rose-400 transition-colors duration-200"
+                    >
+                      <path
+                        d="M4.318 6.318a4.5 4.5 0 0 1 6.364 0L12 7.636l1.318-1.318a4.5
+                               4.5 0 0 1 6.364 6.364L12 21.364l-7.682-7.682a4.5
+                               4.5 0 0 1 0-6.364z"
+                      />
+                    </svg>
+                  </button>
+                </div>
+                <span
+                  v-if="isOpenNow(restaurant.opening_hours)"
+                  class="relative flex justify-center items-center h-4 w-4"
+                >
+                  <span
+                    class="absolute inline-flex h-full w-full animate-pulse rounded-full bg-emerald-300/80 dark:bg-emerald-500/50"
+                  ></span>
+                  <span
+                    class="relative inline-flex h-2 w-2 rounded-full bg-emerald-500/50 dark:bg-emerald-300/80"
+                  ></span>
+                </span>
               </div>
               <div class="flex items-center justify-between">
                 <p class="text-sm text-gray-500 dark:text-gray-300">
