@@ -3,192 +3,218 @@
   <div class="min-h-screen bg-gray-100 dark:bg-zinc-900">
     <div class="mx-auto max-w-none px-4 sm:px-6 lg:px-16 xl:px-24 2xl:px-32 py-10">
       <!-- Main layout grid -->
-      <div class="grid grid-cols-1 gap-8 lg:grid-cols-3">
+      <div class="grid grid-cols-1 gap-8 lg:grid-cols-5">
         <!-- Search bar -->
-        <div class="lg:col-span-3">
+        <div class="lg:col-span-5 flex items-center justify-between space-x-2">
+          <button
+            class="p-2 rounded-lg text-zinc-600 dark:text-zinc-400 hover:bg-gray-200 dark:hover:bg-zinc-700"
+            @click="isFilterOpen = !isFilterOpen"
+          >
+            <svg
+              v-if="!isFilterOpen"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              stroke-width="1.5"
+              stroke="currentColor"
+              class="w-6 h-6"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M18 7H17M17 7H16M17 7V6M17 7V8M12.5 5H6C5.5286 5 5.29289 5 5.14645 5.14645C5
+                 5.29289 5 5.5286 5 6V7.96482C5 8.2268 5 8.35779 5.05916 8.46834C5.11833 8.57888
+                  5.22732 8.65154 5.4453 8.79687L8.4688 10.8125C9.34073 11.3938 9.7767 11.6845
+                 10.0133 12.1267C10.25 12.5688 10.25 13.0928 10.25 14.1407V19L13.75
+                 17.25V14.1407C13.75 13.0928 13.75 12.5688 13.9867 12.1267C14.1205 11.8765
+                 14.3182 11.6748 14.6226 11.4415M20 7C20 8.65685 18.6569 10 17 10C15.3431 10 14
+                 8.65685 14 7C14 5.34315 15.3431 4 17 4C18.6569 4 20 5.34315 20 7Z"
+              />
+            </svg>
+            <svg
+              v-else
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              stroke-width="1.5"
+              stroke="currentColor"
+              class="w-6 h-6"
+            >
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
           <input
             placeholder="Search..."
             class="w-full rounded-2xl bg-gradient-to-r dark:from-gray-700 dark:to-gray-700 px-5 py-3 text-sm font-semibold dark:text-white shadow-sm from-white to-zinc-100 text-gray-900"
             @input="search($event)"
           />
         </div>
-        <section
-          class="lg:col-span-2 relative rounded-xl bg-gradient-to-br from-rose-50 via-white to-amber-50 dark:from-zinc-900 dark:via-zinc-900 dark:to-zinc-800 shadow-sm"
+        <aside
+          v-if="isFilterOpen"
+          class="lg:col-span-1 relative rounded-3xl bg-gradient-to-br from-gray-50 via-white to-gray-50 dark:from-zinc-900 dark:via-zinc-900 dark:to-zinc-800 shadow-sm p-6"
         >
-          <!-- Restaurant List -->
-          <div class="rounded-xl overflow-x-auto">
-            <table class="text-center table-auto w-full">
-              <thead>
-                <tr
-                  class="border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-800 shadow-sm dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
-                >
-                  <th class="px-4 py-2 select-none">Nom</th>
-                  <th class="px-4 py-2 select-none">Ville</th>
-                  <th class="px-4 py-2 cursor-pointer select-none" @click="sort('rating')">
-                    Évaluation
-                    <span v-if="sortKey === 'rating'"> {{ sortOrder === 1 ? '🠕' : '🠗' }} </span>
-                  </th>
-                  <th
-                    class="px-4 py-2 relative cursor-pointer select-none"
-                    @click.stop="toggleGenresFilterMenu"
-                  >
-                    Genres
-                    <div
-                      v-if="isGenresFilterOpen"
-                      class="filter-menu w-auto overflow-auto absolute left-1/2 -translate-x-1/2 cursor-default bg-gradient-to-r border-gray-200 bg-white text-gray-800 shadow-sm dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
-                      @click.stop
-                    >
-                      <div
-                        v-for="genre in uniqueGenres"
-                        :key="genre"
-                        class="flex items-center space-x-2 py-1 px-4"
-                      >
-                        <input
-                          type="checkbox"
-                          :id="genre"
-                          :value="genre"
-                          v-model="selectedGenres"
-                          class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
-                        />
-                        <label :for="genre">{{
-                          genre.charAt(0).toUpperCase() + genre.slice(1)
-                        }}</label>
-                      </div>
-                    </div>
-                  </th>
-                  <th
-                    class="px-4 py-2 relative cursor-pointer select-none"
-                    @click.stop="togglePriceRangeFilterMenu"
-                  >
-                    Prix
-                    <!--                    <span v-if="sortKey === 'price_range'">-->
-                    <!--                      {{ sortOrder === 1 ? '🠕' : '🠗' }}-->
-                    <!--                    </span>-->
-                    <div
-                      v-if="isPriceRangeFilterOpen"
-                      class="filter-menu w-auto overflow-auto absolute left-1/2 -translate-x-1/2 cursor-default bg-gradient-to-r border-gray-200 bg-white text-gray-800 shadow-sm dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
-                      @click.stop
-                    >
-                      <div
-                        v-for="priceRange in uniquePriceRange"
-                        :key="priceRange"
-                        class="flex items-center space-x-2 py-1 px-4"
-                      >
-                        <input
-                          type="checkbox"
-                          :id="priceRange"
-                          :value="priceRange"
-                          v-model="selectedPriceRanges"
-                          class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
-                        />
-                        <label :for="priceRange">{{ priceRange }}</label>
-                      </div>
-                    </div>
-                  </th>
-                  <th class="px-4 py-2 select-none">Ouvert</th>
-                </tr>
-              </thead>
-              <tbody class="overflow-auto">
-                <template v-for="(restaurant, index) in restaurantsList" :key="index">
-                  <tr
-                    type="button"
-                    class="dark:text-white hover:cursor-pointer hover:bg-gray-800"
-                    @click="toggleExpand(restaurant)"
-                  >
-                    <td class="px-4 py-2">
-                      {{ restaurant.name }}
-                    </td>
-                    <td class="px-4 py-2">
-                      {{ restaurantCity(restaurant.address) }}
-                    </td>
-                    <td class="px-4 py-2">
-                      <div class="flex items-center -space-x-0.5">
-                        <span
-                          v-for="i in Math.round(restaurant.rating)"
-                          :key="i"
-                          class="text-yellow-500 px-1 font-bold"
-                          >★</span
-                        >
-                        <span
-                          v-for="i in 5 - Math.round(restaurant.rating)"
-                          :key="i"
-                          class="text-gray-600 px-1 font-bold"
-                          >★</span
-                        >
-                      </div>
-                      {{ restaurant.rating.toFixed(1) }}/5
-                    </td>
-                    <td class="px-4 py-2">
-                      <span
-                        v-for="genre in restaurant.genres"
-                        :key="genre"
-                        class="ml-2 inline-flex items-center gap-1 rounded-full bg-fuchsia-500/10 px-2 py-0.5 text-xs font-medium text-fuchsia-700 ring-1 ring-fuchsia-500/20 dark:text-fuchsia-300"
-                      >
-                        {{ genre.charAt(0).toUpperCase() + genre.slice(1) }}
-                      </span>
-                    </td>
-                    <td class="px-4 py-2">
-                      <span
-                        class="ml-2 inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs font-medium text-emerald-700 ring-1 ring-emerald-500/20 dark:text-emerald-300"
-                      >
-                        {{ restaurant.price_range }}
-                      </span>
-                    </td>
-                    <td class="px-4 py-2">
-                      {{ isOpenNow(restaurant.opening_hours) ? 'Oui' : 'Non' }}
-                    </td>
-                  </tr>
-                  <tr
-                    v-if="selectedRestaurant === restaurant.id"
-                    class="bg-gray-50 dark:bg-zinc-800"
-                  >
-                    <td colspan="8" class="px-4 py-4 text-gray-700 dark:text-zinc-300">
-                      <div class="flex flex-col gap-2">
-                        <!--                        <ul class="">-->
-                        <!--                          <li v-for="hour in restaurant.hours" :key="hour.day">-->
-                        <!--                            {{ hour.day }}: {{ hour.open }} - {{ hour.close }}-->
-                        <!--                          </li>-->
-                        <!--                        </ul>-->
-                        <!--                        <div class="">-->
-                        <!--                          <img-->
-                        <!--                            :src="restaurant.photos[0]"-->
-                        <!--                            alt="Restaurant photo"-->
-                        <!--                            class="h-60 w-auto rounded-lg"-->
-                        <!--                          />-->
-                        <!--                        </div>-->
-                      </div>
-                    </td>
-                  </tr>
-                </template>
-              </tbody>
-            </table>
+          <div class="flex items-center justify-between lg:justify-start">
+            <h2 class="text-xl font-bold text-zinc-900 dark:text-white">Filters</h2>
           </div>
-        </section>
-        <aside class="lg:sticky lg:top-6 lg:self-start">
-          <div class="flex flex-col gap-6">
-            <div
-              class="rounded-2xl border border-gray-200/70 bg-white/80 p-6 shadow-sm backdrop-blur-md dark:border-zinc-700/70 dark:bg-zinc-900/70"
-            >
-              <div v-if="selectedRestaurant" class="transition duration-500">
-                <h2
-                  class="text-lg font-semibold text-gray-900 dark:text-white hover:underline"
-                  @click="goToRestaurant(this.selectedRestaurant.id)"
+          <div class="mt-4 mb-6">
+            <h3 class="font-semibold text-zinc-800 dark:text-zinc-200">Rating</h3>
+            <div class="mt-2 flex items-start -space-x-0.5">
+              <button
+                v-for="index in 5"
+                :key="index"
+                class="px-1 font-bold transition-colors duration-200"
+                :class="{
+                  'text-yellow-500': index <= (hoverRating > 0 ? hoverRating : selectedRating),
+                  'text-gray-600 hover:text-yellow-500 ':
+                    index > (hoverRating > 0 ? hoverRating : selectedRating),
+                }"
+                @click="selectedRating = index"
+                @mouseenter="hoverRating = index"
+                @mouseleave="hoverRating = 0"
+              >
+                ★
+              </button>
+            </div>
+          </div>
+          <div class="mt-4 mb-6">
+            <h3 class="font-semibold text-zinc-800 dark:text-zinc-200">Price Range</h3>
+            <div class="mt-2 flex flex-wrap gap-2">
+              <button
+                v-for="priceRange in uniquePriceRange"
+                :key="priceRange"
+                class="flex-grow rounded-full px-3 py-1 text-xs font-medium transition-colors duration-200"
+                :class="{
+                  'bg-emerald-500/50 text-white hover:bg-emerald-500/30':
+                    selectedPriceRanges.includes(priceRange),
+                  'bg-emerald-500/20 text-emerald-700 hover:bg-emerald-500/30 dark:text-emerald-300':
+                    !selectedPriceRanges.includes(priceRange),
+                }"
+                @click="togglePriceRangeFilter(priceRange)"
+              >
+                {{ priceRange }}
+              </button>
+            </div>
+            <div>
+              <h3 class="font-semibold text-zinc-800 dark:text-zinc-200">Genres</h3>
+              <div class="mt-2 flex flex-wrap gap-2">
+                <button
+                  v-for="genre in uniqueGenres"
+                  :key="genre"
+                  class="flex-grow rounded-full px-3 py-1 text-xs font-medium transition-colors duration-200"
+                  :class="{
+                    'bg-rose-500/50 text-white hover:bg-rose-500/30':
+                      selectedGenres.includes(genre),
+                    'bg-rose-500/20 text-rose-700 hover:bg-rose-500/30 dark:text-rose-300':
+                      !selectedGenres.includes(genre),
+                  }"
+                  @click="toggleGenreFilter(genre)"
                 >
-                  {{ this.selectedRestaurant.name }}
-                </h2>
-                <div
-                  class="py-2 relative overflow-hidden rounded-2xl aspect-[3/2] lg:aspect-[2/1] bg-gray-100 dark:bg-zinc-800 select-none"
-                >
-                  <img
-                    :src="this.selectedRestaurant.pictures[0]"
-                    :alt="'Featured Restaurant'"
-                    class="h-full w-full object-cover"
-                  />
-                </div>
+                  {{ genre.charAt(0).toUpperCase() + genre.slice(1) }}
+                </button>
               </div>
             </div>
           </div>
         </aside>
+        <section
+          :class="isFilterOpen ? 'lg:col-span-4' : 'lg:col-span-5'"
+          class="relative overflow-hidden rounded-3xl from-rose-50 via-white to-amber-50 dark:from-zinc-900 dark:via-zinc-900 dark:to-zinc-800 shadow-sm"
+        >
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div
+              v-for="restaurant in restaurantsList"
+              :key="restaurant.id"
+              class="relative rounded-xl border border-gray-200/60 bg-white/60 p-6 shadow-sm dark:border-zinc-700 dark:bg-zinc-800"
+            >
+              <div
+                class="aspect-[3/2] lg:aspect-[2/1] bg-gray-100 dark:bg-zinc-800 select-none relative overflow-hidden rounded-2xl ring-1 ring-gray-200 dark:ring-zinc-700"
+              >
+                <img :src="restaurant.pictures[0]" :alt="restaurant.name" />
+              </div>
+              <div class="flex items-center justify-start space-x-2 mt-2">
+                <h2
+                  class="text-lg font-semibold text-zinc-900 dark:text-white hover:underline"
+                  @click="goToRestaurant(restaurant.id)"
+                >
+                  {{ restaurant.name }}
+                </h2>
+                <button
+                  type="button"
+                  class="inline-flex items-center justify-center w-7 h-7 rounded-xl border border-gray-200 bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:bg-gray-50 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:hover:bg-zinc-700"
+                  @click="toggleIsFavorite(restaurant.id)"
+                  :aria-pressed="restaurant.isFavorite"
+                  aria-label="Toggle favorite"
+                >
+                  <svg
+                    v-if="!restaurant.isFavorite"
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    class="w-5 h-5 text-rose-500 dark:text-rose-400 transition-colors duration-200"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M4.318 6.318a4.5 4.5 0 0 1 6.364 0L12 7.636l1.318-1.318a4.5
+                         4.5 0 0 1 6.364 6.364L12 21.364l-7.682-7.682a4.5
+                         4.5 0 0 1 0-6.364z"
+                    />
+                  </svg>
+
+                  <!-- filled heart -->
+                  <svg
+                    v-else
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 24 24"
+                    class="w-5 h-5 text-rose-500 dark:text-rose-400 transition-colors duration-200"
+                  >
+                    <path
+                      d="M4.318 6.318a4.5 4.5 0 0 1 6.364 0L12 7.636l1.318-1.318a4.5
+                             4.5 0 0 1 6.364 6.364L12 21.364l-7.682-7.682a4.5
+                             4.5 0 0 1 0-6.364z"
+                    />
+                  </svg>
+                </button>
+              </div>
+              <div class="flex items-center justify-between">
+                <p class="text-sm text-gray-500 dark:text-gray-300">
+                  {{ restaurantCity(restaurant.address) }}
+                </p>
+                <div class="flex items-center justify-end">
+                  <span
+                    v-for="genre in restaurant.genres"
+                    :key="genre"
+                    class="ml-2 inline-flex items-center gap-1 rounded-full bg-rose-500/20 px-2 py-0.5 text-xs font-medium text-rose-700 ring-1 ring-rose-500/20 dark:text-rose-300"
+                  >
+                    {{ genre.charAt(0).toUpperCase() + genre.slice(1) }}
+                  </span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between">
+                <div class="flex items-center -space-x-0.5">
+                  <span
+                    v-for="i in Math.round(restaurant.rating)"
+                    :key="i"
+                    class="text-yellow-500 px-1 font-bold"
+                    >★</span
+                  >
+                  <span
+                    v-for="i in 5 - Math.round(restaurant.rating)"
+                    :key="i"
+                    class="text-gray-600 px-1 font-bold"
+                    >★</span
+                  >
+                  <span class="px-2 dark:text-white"> {{ restaurant.rating.toFixed(1) }}/5 </span>
+                </div>
+                <div class="flex items-center justify-end">
+                  <span
+                    class="ml-2 inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2 py-0.5 text-xs font-medium text-emerald-700 ring-1 ring-emerald-500/20 dark:text-emerald-300"
+                  >
+                    {{ restaurant.price_range }}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
     </div>
   </div>
@@ -209,13 +235,14 @@ export default {
     return {
       sortOrder: 1,
       sortKey: '',
-      selectedRestaurant: null,
       restaurants: [],
+      user: null,
       searchTerm: '',
       selectedGenres: [],
       selectedPriceRanges: [],
-      isGenresFilterOpen: false,
-      isPriceRangeFilterOpen: false,
+      selectedRating: null,
+      hoverRating: 0,
+      isFilterOpen: false,
     }
   },
   mounted() {
@@ -247,15 +274,27 @@ export default {
       }
 
       if (this.selectedGenres.length > 0) {
-        filtered = filtered.filter((restaurant) =>
-          this.selectedGenres.some((genre) => restaurant.genres.includes(genre)),
-        )
+        filtered = filtered.filter((restaurant) => {
+          return this.selectedGenres.some((genre) => {
+            return restaurant.genres.includes(genre)
+          })
+        })
       }
 
       if (this.selectedPriceRanges.length > 0) {
-        filtered = filtered.filter((restaurant) =>
-          this.selectedPriceRanges.some((priceRange) => restaurant.price_range === priceRange),
-        )
+        filtered = filtered.filter((restaurant) => {
+          return this.selectedPriceRanges.some((priceRange) => {
+            return restaurant.price_range === priceRange
+          })
+        })
+      }
+
+      if (this.selectedRating) {
+        filtered = filtered.filter((restaurant) => {
+          return (
+            restaurant.rating >= this.selectedRating && restaurant.rating <= this.selectedRating + 1
+          )
+        })
       }
 
       if (this.sortKey) {
@@ -289,15 +328,14 @@ export default {
     async fetchRestaurants() {
       const data = await restaurantService.getRestaurants()
       this.restaurants = data.items
-      this.selectFeaturedRestaurant()
+      this.initializeFavorites()
     },
-    selectFeaturedRestaurant() {
-      if (!this.restaurants || this.restaurants.length === 0) {
-        return null
-      }
-
-      this.selectedRestaurant = this.restaurants.reduce((acc, cur) => {
-        return cur.rating > acc.rating ? cur : acc
+    initializeFavorites() {
+      this.restaurants = this.restaurants.map((restaurant) => {
+        return {
+          ...restaurant,
+          isFavorite: false,
+        }
       })
     },
     sort(key) {
@@ -307,14 +345,30 @@ export default {
     search(event) {
       this.searchTerm = event.target.value
     },
-    toggleGenresFilterMenu() {
-      this.isGenresFilterOpen = !this.isGenresFilterOpen
+    toggleGenreFilter(genre) {
+      const index = this.selectedGenres.indexOf(genre)
+      index === -1 ? this.selectedGenres.push(genre) : this.selectedGenres.splice(index, 1)
     },
-    togglePriceRangeFilterMenu() {
-      this.isPriceRangeFilterOpen = !this.isPriceRangeFilterOpen
+    togglePriceRangeFilter(priceRange) {
+      const index = this.selectedPriceRanges.indexOf(priceRange)
+      index === -1
+        ? this.selectedPriceRanges.push(priceRange)
+        : this.selectedPriceRanges.splice(index, 1)
     },
     goToRestaurant(restaurantId) {
       router.push(`/restaurant/${restaurantId}`)
+    },
+    toggleIsFavorite(restaurantId) {
+      if (!restaurantId) return false
+      this.restaurants = this.restaurants.map((restaurant) => {
+        if (restaurant.id === restaurantId)
+          return {
+            ...restaurant,
+            isFavorite: !restaurant.isFavorite,
+          }
+
+        return restaurant
+      })
     },
     restaurantCity(restaurantAddress) {
       return restaurantAddress.split(',')[1]
@@ -339,9 +393,6 @@ export default {
     parseTime(time) {
       const [hour, minute] = time.split(':').map(Number)
       return hour * 60 + minute
-    },
-    toggleExpand(restaurant) {
-      this.selectedRestaurant = restaurant
     },
   },
 }
