@@ -21,10 +21,8 @@
               class="flex flex-col items-start gap-4 sm:flex-row sm:items-end sm:justify-between"
             >
               <div>
-                <div class="flex flex-wrap gap-2">
+                <div v-for="item in restaurant.genres" :key="item">
                   <span
-                    v-for="item in restaurant.genres"
-                    :key="item"
                     class="inline-flex items-center rounded-full bg-rose-600/10 px-3 py-1 text-xs font-semibold text-rose-700 ring-1 ring-rose-600/20 dark:text-rose-300"
                   >
                     {{ item }}
@@ -244,7 +242,7 @@
                       d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
                     />
                   </svg>
-                  <span class="leading-6">{{ restaurant.address }}</span>
+                  <span :href="mapHref" class="leading-6">{{ restaurant.address }}</span>
                 </div>
                 <div class="flex items-start gap-3">
                   <svg
@@ -554,7 +552,6 @@ export default {
       if (data) {
         this.loading = false
         this.restaurant = data
-        console.error(this.restaurant)
       }
     },
     toggleDirections() {
