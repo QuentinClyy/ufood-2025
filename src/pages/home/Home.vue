@@ -16,7 +16,7 @@
         <section
           class="lg:col-span-6 relative rounded-xl bg-gradient-to-br from-rose-50 via-white to-amber-50 dark:from-zinc-900 dark:via-zinc-900 dark:to-zinc-800 shadow-sm"
         >
-          <div class="rounded-xl">
+          <div class="rounded-xl overflow-x-auto">
             <table class="text-center table-auto w-full">
               <thead>
                 <tr
