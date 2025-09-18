@@ -60,7 +60,7 @@
                   <span
                     class="ml-2 inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2 py-0.5 text-xs font-medium text-emerald-700 ring-1 ring-emerald-500/20 dark:text-emerald-300"
                   >
-                    • {{ restaurant.price_range }}
+                    {{ '$'.repeat(restaurant.price_range) }}
                   </span>
                 </div>
               </div>
@@ -79,8 +79,7 @@
                     v-if="!isFavorite"
                     xmlns="http://www.w3.org/2000/svg"
                     viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    class="w-5 h-5 text-rose-500 dark:text-rose-400 transition-colors duration-200"
+                    class="w-5 h-5 stroke-rose-500 dark:stroke-rose-400 transition-colors duration-200"
                   >
                     <path
                       stroke-linecap="round"
@@ -97,7 +96,7 @@
                     v-else
                     xmlns="http://www.w3.org/2000/svg"
                     viewBox="0 0 24 24"
-                    class="w-5 h-5 text-rose-500 dark:text-rose-400 transition-colors duration-200"
+                    class="w-5 h-5 fill-rose-500 dark:fill-rose-400 transition-colors duration-200"
                   >
                     <path
                       d="M4.318 6.318a4.5 4.5 0 0 1 6.364 0L12 7.636l1.318-1.318a4.5
@@ -144,8 +143,7 @@
                 v-if="photoCount > 1"
               >
                 <svg
-                  class="w-5 h-5 text-gray-700 dark:text-zinc-200 transition-transform group-hover:-translate-x-0.5"
-                  stroke="currentColor"
+                  class="w-5 h-5 stroke-gray-700 dark:stroke-zinc-200 transition-transform group-hover:-translate-x-0.5"
                   viewBox="0 0 24 24"
                 >
                   <path
@@ -166,8 +164,7 @@
                 v-if="photoCount > 1"
               >
                 <svg
-                  class="w-5 h-5 text-gray-700 dark:text-zinc-200 transition-transform group-hover:translate-x-0.5"
-                  stroke="currentColor"
+                  class="w-5 h-5 stroke-gray-700 dark:stroke-zinc-200 transition-transform group-hover:translate-x-0.5"
                   viewBox="0 0 24 24"
                 >
                   <path
@@ -220,9 +217,7 @@
               <div class="mt-4 space-y-4 text-gray-700 dark:text-zinc-300">
                 <div class="flex items-start gap-3">
                   <svg
-                    class="w-5 h-5 text-gray-600 dark:text-zinc-400 mt-0.5"
-                    fill="none"
-                    stroke="currentColor"
+                    class="w-5 h-5 stroke-gray-600 dark:stroke-zinc-400 mt-0.5"
                     viewBox="0 0 24 24"
                   >
                     <path
@@ -238,13 +233,11 @@
                       d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
                     />
                   </svg>
-                  <span :href="mapHref" class="leading-6">{{ restaurant.address }}</span>
+                  <span class="leading-6">{{ restaurant.address }}</span>
                 </div>
                 <div class="flex items-start gap-3">
                   <svg
-                    class="w-5 h-5 text-gray-600 dark:text-zinc-400 mt-0.5"
-                    fill="none"
-                    stroke="currentColor"
+                    class="w-5 h-5 stroke-gray-600 dark:stroke-zinc-400 mt-0.5"
                     viewBox="0 0 24 24"
                   >
                     <path
@@ -258,9 +251,7 @@
                 </div>
                 <div class="flex items-start gap-3">
                   <svg
-                    class="w-5 h-5 text-gray-600 dark:text-zinc-400 mt-0.5"
-                    fill="none"
-                    stroke="currentColor"
+                    class="w-5 h-5 stroke-gray-600 dark:stroke-zinc-400 mt-0.5"
                     viewBox="0 0 24 24"
                   >
                     <path
@@ -297,9 +288,7 @@
               <div class="mt-4 space-y-4 text-gray-700 dark:text-zinc-300">
                 <div class="flex items-start gap-3">
                   <svg
-                    class="w-5 h-5 text-gray-600 dark:text-zinc-400 mt-0.5"
-                    fill="none"
-                    stroke="currentColor"
+                    class="w-5 h-5 stroke-gray-600 dark:stroke-zinc-400 mt-0.5"
                     viewBox="0 0 24 24"
                   >
                     <path
@@ -322,9 +311,7 @@
                 </div>
                 <div class="flex items-start gap-3">
                   <svg
-                    class="w-5 h-5 text-gray-600 dark:text-zinc-400 mt-0.5"
-                    fill="none"
-                    stroke="currentColor"
+                    class="w-5 h-5 stroke-gray-600 dark:stroke-zinc-400 mt-0.5"
                     viewBox="0 0 24 24"
                   >
                     <path
@@ -336,7 +323,7 @@
                   </svg>
                   <span class="leading-6"
                     ><strong class="text-gray-900 dark:text-zinc-100">Fourchette de prix:</strong>
-                    {{ restaurant.price_range }}</span
+                    {{ '$'.repeat(restaurant.price_range) }}</span
                   >
                 </div>
               </div>
