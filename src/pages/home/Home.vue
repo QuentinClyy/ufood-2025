@@ -295,12 +295,11 @@ export default {
         filtered = filtered.filter((restaurant) => {
           const normalizedName = normalizeString(restaurant.name.toLowerCase())
           const normalizedAddress = normalizeString(restaurant.address.toLowerCase())
-          const normalizedSearchTerm = normalizeString(this.searchTerm.toLowerCase())
+          const normalizedSearchTerms = normalizeString(this.searchTerm.toLowerCase()).split(' ')
 
-          return (
-            normalizedName.includes(normalizedSearchTerm) ||
-            normalizedAddress.includes(normalizedSearchTerm)
-          )
+          return normalizedSearchTerms.every((term) => {
+            return normalizedName.includes(term) || normalizedAddress.includes(term)
+          })
         })
       }
 
