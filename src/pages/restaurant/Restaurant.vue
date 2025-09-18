@@ -21,8 +21,10 @@
               class="flex flex-col items-start gap-4 sm:flex-row sm:items-end sm:justify-between"
             >
               <div>
-                <div v-for="item in restaurant.genres" :key="item">
+                <div class="flex flex-wrap gap-2">
                   <span
+                    v-for="item in restaurant.genres"
+                    :key="item"
                     class="inline-flex items-center rounded-full bg-rose-600/10 px-3 py-1 text-xs font-semibold text-rose-700 ring-1 ring-rose-600/20 dark:text-rose-300"
                   >
                     {{ item }}
@@ -74,7 +76,6 @@
                   :aria-pressed="isFavorite.toString()"
                   aria-label="Toggle favorite"
                 >
-                  <!-- outline heart -->
                   <!-- outline heart -->
                   <svg
                     v-if="!isFavorite"
@@ -224,15 +225,57 @@
               </h2>
               <div class="mt-4 space-y-4 text-gray-700 dark:text-zinc-300">
                 <div class="flex items-start gap-3">
-                  <span class="text-xl leading-6">📍</span>
+                  <svg
+                    class="w-5 h-5 text-gray-600 dark:text-zinc-400 mt-0.5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+                    />
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+                    />
+                  </svg>
                   <span class="leading-6">{{ restaurant.address }}</span>
                 </div>
                 <div class="flex items-start gap-3">
-                  <span class="text-xl leading-6">📞</span>
+                  <svg
+                    class="w-5 h-5 text-gray-600 dark:text-zinc-400 mt-0.5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
+                    />
+                  </svg>
                   <a :href="telHref" class="leading-6 hover:underline">{{ restaurant.tel }}</a>
                 </div>
                 <div class="flex items-start gap-3">
-                  <span class="text-xl leading-6">🕒</span>
+                  <svg
+                    class="w-5 h-5 text-gray-600 dark:text-zinc-400 mt-0.5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                    />
+                  </svg>
                   <div class="w-full">
                     <div
                       v-for="[day, hours] in Object.entries(restaurant.opening_hours)"
@@ -259,16 +302,44 @@
               <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Détails</h2>
               <div class="mt-4 space-y-4 text-gray-700 dark:text-zinc-300">
                 <div class="flex items-start gap-3">
-                  <span class="text-xl leading-6">🍽️</span>
+                  <svg
+                    class="w-5 h-5 text-gray-600 dark:text-zinc-400 mt-0.5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
+                    />
+                  </svg>
                   <span class="leading-6"
                     ><strong class="text-gray-900 dark:text-zinc-100">Genres: </strong>
-                    <span v-for="genre in restaurant.genres" :key="genre">
-                      {{ genre.charAt(0).toUpperCase() + genre.slice(1).toLowerCase() }}
-                    </span>
+                    {{
+                      restaurant.genres
+                        .map(
+                          (genre) => genre.charAt(0).toUpperCase() + genre.slice(1).toLowerCase(),
+                        )
+                        .join(', ')
+                    }}
                   </span>
                 </div>
                 <div class="flex items-start gap-3">
-                  <span class="text-xl leading-6">💰</span>
+                  <svg
+                    class="w-5 h-5 text-gray-600 dark:text-zinc-400 mt-0.5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                    />
+                  </svg>
                   <span class="leading-6"
                     ><strong class="text-gray-900 dark:text-zinc-100">Fourchette de prix:</strong>
                     {{ restaurant.price_range }}</span

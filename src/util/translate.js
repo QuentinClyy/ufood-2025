@@ -12,6 +12,8 @@ export function translateDay(day) {
       return 'Jeudi'
     case 'Friday':
       return 'Vendredi'
+    case 'Saturday':
+      return 'Samedi'
     default:
       return day
   }
