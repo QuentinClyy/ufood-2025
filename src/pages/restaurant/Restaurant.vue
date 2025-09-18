@@ -21,11 +21,9 @@
               class="flex flex-col items-start gap-4 sm:flex-row sm:items-end sm:justify-between"
             >
               <div>
-                <div class="flex flex-wrap gap-2">
+                <div v-for="item in restaurant.genres" :key="item">
                   <span
-                    v-for="item in restaurant.genres"
-                    :key="item"
-                    class="inline-flex items-center rounded-full bg-rose-600/10 px-3 py-1 text-xs font-semibold text-rose-700 ring-1 ring-rose-600/20 dark:text-rose-300"
+                    class="inline-flex items-center rounded-full bg-rose-600/20 px-3 py-1 text-xs font-semibold text-rose-700 ring-1 ring-rose-600/20 dark:text-rose-300"
                   >
                     {{ item }}
                   </span>
@@ -60,9 +58,9 @@
                     ({{ restaurant.reviewCount }} avis)
                   </span>
                   <span
-                    class="ml-2 inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs font-medium text-emerald-700 ring-1 ring-emerald-500/20 dark:text-emerald-300"
+                    class="ml-2 inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2 py-0.5 text-xs font-medium text-emerald-700 ring-1 ring-emerald-500/20 dark:text-emerald-300"
                   >
-                    • {{ restaurant.price_range }}
+                    {{ '$'.repeat(restaurant.price_range) }}
                   </span>
                 </div>
               </div>
@@ -80,10 +78,8 @@
                   <svg
                     v-if="!isFavorite"
                     xmlns="http://www.w3.org/2000/svg"
-                    fill="none"
                     viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    class="w-5 h-5 text-rose-500 dark:text-rose-400 transition-colors duration-200"
+                    class="w-5 h-5 fill-none stroke-rose-500 dark:stroke-rose-400 transition-colors duration-200"
                   >
                     <path
                       stroke-linecap="round"
@@ -99,9 +95,8 @@
                   <svg
                     v-else
                     xmlns="http://www.w3.org/2000/svg"
-                    fill="currentColor"
                     viewBox="0 0 24 24"
-                    class="w-5 h-5 text-rose-500 dark:text-rose-400 transition-colors duration-200"
+                    class="w-5 h-5 fill-rose-500 dark:fill-rose-400 transition-colors duration-200"
                   >
                     <path
                       d="M4.318 6.318a4.5 4.5 0 0 1 6.364 0L12 7.636l1.318-1.318a4.5
@@ -148,9 +143,7 @@
                 v-if="photoCount > 1"
               >
                 <svg
-                  class="w-5 h-5 text-gray-700 dark:text-zinc-200 transition-transform group-hover:-translate-x-0.5"
-                  fill="none"
-                  stroke="currentColor"
+                  class="w-5 h-5 stroke-gray-700 dark:stroke-zinc-200 transition-transform group-hover:-translate-x-0.5"
                   viewBox="0 0 24 24"
                 >
                   <path
@@ -171,9 +164,7 @@
                 v-if="photoCount > 1"
               >
                 <svg
-                  class="w-5 h-5 text-gray-700 dark:text-zinc-200 transition-transform group-hover:translate-x-0.5"
-                  fill="none"
-                  stroke="currentColor"
+                  class="w-5 h-5 stroke-gray-700 dark:stroke-zinc-200 transition-transform group-hover:translate-x-0.5"
                   viewBox="0 0 24 24"
                 >
                   <path
@@ -226,9 +217,7 @@
               <div class="mt-4 space-y-4 text-gray-700 dark:text-zinc-300">
                 <div class="flex items-start gap-3">
                   <svg
-                    class="w-5 h-5 text-gray-600 dark:text-zinc-400 mt-0.5"
-                    fill="none"
-                    stroke="currentColor"
+                    class="w-5 h-5 stroke-gray-600 dark:stroke-zinc-400 mt-0.5"
                     viewBox="0 0 24 24"
                   >
                     <path
@@ -248,9 +237,7 @@
                 </div>
                 <div class="flex items-start gap-3">
                   <svg
-                    class="w-5 h-5 text-gray-600 dark:text-zinc-400 mt-0.5"
-                    fill="none"
-                    stroke="currentColor"
+                    class="w-5 h-5 stroke-gray-600 dark:stroke-zinc-400 mt-0.5"
                     viewBox="0 0 24 24"
                   >
                     <path
@@ -264,9 +251,7 @@
                 </div>
                 <div class="flex items-start gap-3">
                   <svg
-                    class="w-5 h-5 text-gray-600 dark:text-zinc-400 mt-0.5"
-                    fill="none"
-                    stroke="currentColor"
+                    class="w-5 h-5 stroke-gray-600 dark:stroke-zinc-400 mt-0.5"
                     viewBox="0 0 24 24"
                   >
                     <path
@@ -303,9 +288,7 @@
               <div class="mt-4 space-y-4 text-gray-700 dark:text-zinc-300">
                 <div class="flex items-start gap-3">
                   <svg
-                    class="w-5 h-5 text-gray-600 dark:text-zinc-400 mt-0.5"
-                    fill="none"
-                    stroke="currentColor"
+                    class="w-5 h-5 stroke-gray-600 dark:stroke-zinc-400 mt-0.5"
                     viewBox="0 0 24 24"
                   >
                     <path
@@ -328,9 +311,7 @@
                 </div>
                 <div class="flex items-start gap-3">
                   <svg
-                    class="w-5 h-5 text-gray-600 dark:text-zinc-400 mt-0.5"
-                    fill="none"
-                    stroke="currentColor"
+                    class="w-5 h-5 stroke-gray-600 dark:stroke-zinc-400 mt-0.5"
                     viewBox="0 0 24 24"
                   >
                     <path
@@ -342,7 +323,7 @@
                   </svg>
                   <span class="leading-6"
                     ><strong class="text-gray-900 dark:text-zinc-100">Fourchette de prix:</strong>
-                    {{ restaurant.price_range }}</span
+                    {{ '$'.repeat(restaurant.price_range) }}</span
                   >
                 </div>
               </div>
@@ -414,24 +395,14 @@
                   :class="showDirections ? 'left-8' : 'left-0.5'"
                 >
                   <!-- Location Pin Icon -->
-                  <svg
-                    v-if="!showDirections"
-                    class="w-4 h-4 text-gray-600"
-                    fill="currentColor"
-                    viewBox="0 0 24 24"
-                  >
+                  <svg v-if="!showDirections" class="w-4 h-4 text-gray-600" viewBox="0 0 24 24">
                     <path
                       d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"
                     />
                   </svg>
 
                   <!-- Directions Icon -->
-                  <svg
-                    v-if="showDirections"
-                    class="w-4 h-4 text-blue-600"
-                    fill="currentColor"
-                    viewBox="0 0 24 24"
-                  >
+                  <svg v-if="showDirections" class="w-4 h-4 text-blue-600" viewBox="0 0 24 24">
                     <path
                       d="M21.71 11.29l-9-9a.996.996 0 00-1.41 0l-9 9a1.003 1.003 0 000 1.42l9 9a1.003 1.003 0 001.42 0l9-9a1.003 1.003 0 000-1.42zM14 14.5V12h-4v3H8v-4c0-.55.45-1 1-1h5V7.5l3.5 3.5-3.5 3.5z"
                     />
@@ -463,11 +434,7 @@
             <div class="rounded-xl bg-white/90 p-4 shadow-lg backdrop-blur-sm dark:bg-zinc-900/90">
               <div class="flex items-start gap-3">
                 <div class="mt-0.5">
-                  <svg
-                    class="w-5 h-5 text-gray-600 dark:text-zinc-400"
-                    fill="currentColor"
-                    viewBox="0 0 24 24"
-                  >
+                  <svg class="w-5 h-5 text-gray-600 dark:text-zinc-400" viewBox="0 0 24 24">
                     <path
                       d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"
                     />
@@ -554,7 +521,6 @@ export default {
       if (data) {
         this.loading = false
         this.restaurant = data
-        console.error(this.restaurant)
       }
     },
     toggleDirections() {
