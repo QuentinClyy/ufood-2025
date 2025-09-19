@@ -1,7 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import Home from '../pages/home/Home.vue'
-import Restaurant from '../pages/restaurant/Restaurant.vue'
-import User from '../pages/user/User.vue'
+import Home from '../pages/home/home.vue'
+import Restaurant from '../pages/restaurant/restaurant.vue'
+import User from '../pages/user/user.vue'
 
 const routes = [
   {

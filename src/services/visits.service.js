@@ -1,4 +1,4 @@
-export default class VisitService {
+export default class VisitsService {
   constructor() {
     this.baseURL = 'https://ufoodapi.herokuapp.com'
     this.token =

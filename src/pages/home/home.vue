@@ -7,7 +7,7 @@
         <!-- Search bar -->
         <div class="lg:col-span-5 flex items-center justify-between space-x-2">
           <button
-            class="p-2 rounded-lg text-zinc-600 dark:text-zinc-400 hover:bg-gray-200 dark:hover:bg-zinc-700"
+            class="p-2 rounded-lg text-zinc-600 dark:text-zinc-400 hover:bg-gray-200 dark:hover:bg-zinc-700 cursor-pointer"
             @click="isFilterOpen = !isFilterOpen"
           >
             <svg
@@ -46,14 +46,15 @@
             @input="search($event)"
           />
         </div>
+        <!-- Filter -->
         <aside
           v-if="isFilterOpen"
-          class="lg:col-span-1 relative rounded-3xl bg-gradient-to-br from-gray-50 via-white to-gray-50 dark:from-zinc-900 dark:via-zinc-900 dark:to-zinc-800 shadow-sm p-6"
+          class="lg:col-span-1 p-6 relative rounded-3xl border-gray-200/60 bg-white/60 dark:border-zinc-700 dark:bg-zinc-800 shadow-sm self-start"
         >
           <div class="flex items-center justify-between">
             <h2 class="text-xl font-bold text-zinc-900 dark:text-white">Filters</h2>
             <button
-              class="p-2 rounded-lg text-zinc-600 dark:text-zinc-400 hover:bg-gray-200 dark:hover:bg-zinc-700"
+              class="p-2 rounded-lg text-zinc-600 dark:text-zinc-400 hover:bg-gray-200 dark:hover:bg-zinc-700 cursor-pointer"
               @click="clearFilters()"
             >
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="w-6 h-6">
@@ -144,15 +145,42 @@
             </div>
           </div>
         </aside>
+        <!-- Main grid -->
         <section
           :class="isFilterOpen ? 'lg:col-span-4' : 'lg:col-span-5'"
-          class="relative overflow-hidden rounded-3xl from-rose-50 via-white to-amber-50 dark:from-zinc-900 dark:via-zinc-900 dark:to-zinc-800 shadow-sm"
+          class="relative overflow-hidden rounded-3xl from-gray-50 via-white to-gray-50 dark:from-zinc-900 dark:via-zinc-900 dark:to-zinc-800 shadow-sm"
         >
+          <div
+            :class="isFilterOpen ? 'lg:col-span-4' : 'lg:col-span-5'"
+            class="flex items-center justify-between relative overflow-hidden rounded-xl border-gray-200/60 bg-white/60 p-6 mb-6 dark:border-zinc-700 dark:bg-zinc-800"
+          >
+            <p class="justify-start text-gray-700 dark:text-gray-300">
+              {{ this.restaurantsQty }} résultats
+            </p>
+            <div class="justify-end text-gray-700 dark:text-gray-300">
+              <div class="relative flex items-center justify-between space-x-2">
+                <p>Trier par:</p>
+                <select
+                  v-model="sortKey"
+                  class="px-5 py-1 rounded-xl border border-gray-400 bg-gray-100 dark:border-gray-700 dark:bg-gray-700 dark:text-white text-gray-900"
+                >
+                  <option
+                    v-for="sortOption in sortOptions"
+                    :key="sortOption.key"
+                    :value="sortOption"
+                  >
+                    {{ sortOption.label }}
+                  </option>
+                </select>
+              </div>
+            </div>
+          </div>
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <div
               v-for="restaurant in restaurantsList"
               :key="restaurant.id"
-              class="relative rounded-xl border border-gray-200/60 bg-white/60 p-6 shadow-sm dark:border-zinc-700 dark:bg-zinc-800"
+              @click="goToRestaurant(restaurant.id)"
+              class="relative rounded-xl border border-gray-200/60 bg-white/60 p-6 shadow-sm dark:border-zinc-700 dark:bg-zinc-800 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:bg-gray-100/50 dark:hover:bg-zinc-700/50 cursor-pointer"
             >
               <div
                 class="aspect-[3/2] lg:aspect-[2/1] bg-gray-100 dark:bg-zinc-800 select-none relative overflow-hidden rounded-2xl ring-1 ring-gray-200 dark:ring-zinc-700"
@@ -161,16 +189,13 @@
               </div>
               <div class="flex items-center justify-between space-x-2 mt-2">
                 <div class="flex items-center justify-start space-x-2">
-                  <h2
-                    class="text-lg font-semibold text-zinc-900 dark:text-white hover:underline cursor-pointer"
-                    @click="goToRestaurant(restaurant.id)"
-                  >
+                  <h2 class="text-lg font-semibold text-zinc-900 dark:text-white">
                     {{ restaurant.name }}
                   </h2>
                   <button
                     type="button"
                     class="cursor-pointer inline-flex items-center justify-center w-7 h-7 rounded-xl border border-gray-200 bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:bg-gray-50 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:hover:bg-zinc-700"
-                    @click="toggleIsFavorite(restaurant.id)"
+                    @click.stop="toggleIsFavorite(restaurant.id)"
                     :aria-pressed="restaurant.isFavorite"
                     aria-label="Toggle favorite"
                   >
@@ -259,6 +284,30 @@
             </div>
           </div>
         </section>
+        <!-- Page selector -->
+        <section
+          :class="isFilterOpen ? 'lg:col-span-4' : 'lg:col-span-5'"
+          class="relative overflow-hidden rounded-3xl from-gray-50 via-white to-gray-50 dark:from-zinc-900 dark:via-zinc-900 dark:to-zinc-800 shadow-sm"
+        >
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+          <div class="mt-8 flex justify-center space-x-2">
+            <router-link
+              :to="{ query: { page: currentPage - 1 } }"
+              :class="{ 'opacity-50 pointer-events-none': currentPage === 1 }"
+              class="px-4 py-2 rounded-full border border-gray-400 bg-gray-100 dark:border-gray-700 dark:bg-gray-700 dark:text-white text-gray-900"
+            >
+              Prev
+            </router-link>
+            <router-link
+              :to="{ query: { page: currentPage + 1 } }"
+              :class="{ 'opacity-50 pointer-events-none': currentPage >= totalPages }"
+              class="px-4 py-2 rounded-full border border-gray-400 bg-gray-100 dark:border-gray-700 dark:bg-gray-700 dark:text-white text-gray-900"
+            >
+              Next
+            </router-link>
+          </div>
+        </section>
       </div>
     </div>
   </div>
@@ -266,182 +315,7 @@
 
 <style></style>
 <script>
-import { router } from '@/router/index.js'
-import { isValidFloatingPointNumber } from 'jsdom/lib/jsdom/living/helpers/strings.js'
-import RestaurantService from '@/services/restaurant.service.js'
-import { normalizeString } from '@/util/string.util.js'
+import home from './home.js'
 
-const restaurantService = new RestaurantService()
-
-export default {
-  name: 'Home',
-  data() {
-    return {
-      sortOrder: 1,
-      sortKey: '',
-      restaurants: [],
-      user: null,
-      searchTerm: '',
-      selectedGenres: [],
-      selectedPriceRanges: [],
-      selectedRating: null,
-      hoverRating: 0,
-      isFilterOpen: false,
-    }
-  },
-  mounted() {
-    this.fetchRestaurants()
-  },
-  computed: {
-    uniqueGenres() {
-      const allGenres = this.restaurants.flatMap((restaurant) => restaurant.genres)
-      return [...new Set(allGenres)]
-    },
-    uniquePriceRange() {
-      const allPriceRanges = this.restaurants.flatMap((restaurant) => restaurant.price_range)
-      return [...new Set(allPriceRanges)]
-    },
-    restaurantsList() {
-      let filtered = this.restaurants
-
-      if (this.searchTerm) {
-        filtered = filtered.filter((restaurant) => {
-          const normalizedName = normalizeString(restaurant.name.toLowerCase())
-          const normalizedAddress = normalizeString(restaurant.address.toLowerCase())
-          const normalizedSearchTerms = normalizeString(this.searchTerm.toLowerCase()).split(' ')
-
-          return normalizedSearchTerms.every((term) => {
-            return normalizedName.includes(term) || normalizedAddress.includes(term)
-          })
-        })
-      }
-
-      if (this.selectedGenres.length > 0) {
-        filtered = filtered.filter((restaurant) => {
-          return this.selectedGenres.some((genre) => {
-            return restaurant.genres.includes(genre)
-          })
-        })
-      }
-
-      if (this.selectedPriceRanges.length > 0) {
-        filtered = filtered.filter((restaurant) => {
-          return this.selectedPriceRanges.some((priceRange) => {
-            return restaurant.price_range === priceRange
-          })
-        })
-      }
-
-      if (this.selectedRating) {
-        filtered = filtered.filter((restaurant) => {
-          return (
-            restaurant.rating >= this.selectedRating && restaurant.rating <= this.selectedRating + 1
-          )
-        })
-      }
-
-      if (this.sortKey) {
-        filtered.sort((a, b) => {
-          let valueA = a[this.sortKey]
-          let valueB = b[this.sortKey]
-
-          if (valueA === undefined || valueB === undefined) {
-            return 0
-          }
-
-          if (!isValidFloatingPointNumber(valueA) || !isValidFloatingPointNumber(valueB)) {
-            valueA = Number(valueA.replace(/[^0-9]/g, ''))
-            valueB = Number(valueB.replace(/[^0-9]/g, ''))
-          }
-
-          if (valueA > valueB) {
-            return this.sortOrder === 1 ? 1 : -1
-          }
-          if (valueA < valueB) {
-            return this.sortOrder === 1 ? -1 : 1
-          }
-          return 0
-        })
-      }
-
-      return filtered
-    },
-  },
-  methods: {
-    async fetchRestaurants() {
-      const data = await restaurantService.getRestaurants()
-      this.restaurants = data.items
-      this.initializeFavorites()
-    },
-    initializeFavorites() {
-      this.restaurants = this.restaurants.map((restaurant) => {
-        return {
-          ...restaurant,
-          isFavorite: false,
-        }
-      })
-    },
-    sort(key) {
-      this.sortOrder *= -1
-      this.sortKey = key
-    },
-    search(event) {
-      this.searchTerm = event.target.value
-    },
-    toggleGenreFilter(genre) {
-      const index = this.selectedGenres.indexOf(genre)
-      index === -1 ? this.selectedGenres.push(genre) : this.selectedGenres.splice(index, 1)
-    },
-    togglePriceRangeFilter(priceRange) {
-      const index = this.selectedPriceRanges.indexOf(priceRange)
-      index === -1
-        ? this.selectedPriceRanges.push(priceRange)
-        : this.selectedPriceRanges.splice(index, 1)
-    },
-    clearFilters() {
-      this.selectedPriceRanges = []
-      this.selectedGenres = []
-      this.selectedRating = null
-    },
-    goToRestaurant(restaurantId) {
-      router.push(`/restaurant/${restaurantId}`)
-    },
-    toggleIsFavorite(restaurantId) {
-      if (!restaurantId) return false
-      this.restaurants = this.restaurants.map((restaurant) => {
-        if (restaurant.id === restaurantId)
-          return {
-            ...restaurant,
-            isFavorite: !restaurant.isFavorite,
-          }
-
-        return restaurant
-      })
-    },
-    restaurantCity(restaurantAddress) {
-      return restaurantAddress.split(',')[1]
-    },
-    isOpenNow(openingHours) {
-      const now = new Date()
-      let currentDay = now.toLocaleString('en-US', { weekday: 'long' }).toLowerCase()
-      const currentTime = now.getHours() * 60 + now.getMinutes()
-
-      const openingDay = openingHours[currentDay]
-
-      if (!openingDay) return false
-
-      const [open, close] = openingDay.split('-')
-      if (!open || !close) return false
-
-      const openTime = this.parseTime(open)
-      const closeTime = this.parseTime(close)
-
-      return currentTime > openTime && currentTime < closeTime
-    },
-    parseTime(time) {
-      const [hour, minute] = time.split(':').map(Number)
-      return hour * 60 + minute
-    },
-  },
-}
+export default home
 </script>
