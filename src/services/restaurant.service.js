@@ -2,8 +2,7 @@ export default class RestaurantService {
   constructor() {
     this.baseURL = 'https://ufoodapi.herokuapp.com'
     this.cacheKey = 'restaurants_cache'
-    this.token =
-      'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiI2OGJhMzBmOTE3ZTlkZTI1MGM5MTkzYTgiLCJleHAiOjE3NTgyODc0NTd9.e-PleOhTfqfubssuV9ovJnTrP-FN5wz9quQdiiXDdMc'
+    this.token = import.meta.env.VITE_APP_TOKEN
   }
 
   registerToken(token) {

@@ -28,13 +28,16 @@ export default {
     this.init()
   },
   computed: {
+    loading() {
+      return this.restaurants.length === 0
+    },
     currentPage() {
       const page = parseInt(this.$route.query.page)
       return page ? page : 1
     },
     totalPages() {
       if (!this.restaurants) return 1
-      return Math.ceil(this.restaurants.length / this.perPage)
+      return Math.ceil(this.restaurantsList.length / this.perPage)
     },
     uniqueGenres() {
       const allGenres = this.restaurants.flatMap((restaurant) => restaurant.genres)
@@ -132,16 +135,19 @@ export default {
     },
     search(event) {
       this.searchTerm = event.target.value
+      if (this.currentPage !== 1) router.push({ query: { page: 1 } })
     },
     toggleGenreFilter(genre) {
       const index = this.selectedGenres.indexOf(genre)
       index === -1 ? this.selectedGenres.push(genre) : this.selectedGenres.splice(index, 1)
+      if (this.currentPage !== 1) router.push({ query: { page: 1 } })
     },
     togglePriceRangeFilter(priceRange) {
       const index = this.selectedPriceRanges.indexOf(priceRange)
       index === -1
         ? this.selectedPriceRanges.push(priceRange)
         : this.selectedPriceRanges.splice(index, 1)
+      if (this.currentPage !== 1) router.push({ query: { page: 1 } })
     },
     clearFilters() {
       this.selectedPriceRanges = []
