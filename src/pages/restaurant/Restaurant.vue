@@ -21,8 +21,10 @@
               class="flex flex-col items-start gap-4 sm:flex-row sm:items-end sm:justify-between"
             >
               <div>
-                <div v-for="item in restaurant.genres" :key="item">
+                <div class="flex flex-wrap gap-2">
                   <span
+                    v-for="item in restaurant.genres"
+                    :key="item"
                     class="inline-flex items-center rounded-full bg-rose-600/20 px-3 py-1 text-xs font-semibold text-rose-700 ring-1 ring-rose-600/20 dark:text-rose-300"
                   >
                     {{ item }}
@@ -54,9 +56,11 @@
                   >
                     {{ restaurant.rating.toFixed(1) }}/5
                   </span>
+                  <!--
                   <span class="text-gray-500 dark:text-zinc-400">
                     ({{ restaurant.reviewCount }} avis)
                   </span>
+                  -->
                   <span
                     class="ml-2 inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2 py-0.5 text-xs font-medium text-emerald-700 ring-1 ring-emerald-500/20 dark:text-emerald-300"
                   >
