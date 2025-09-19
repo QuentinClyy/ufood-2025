@@ -1,6 +1,6 @@
 export default class UserService {
   constructor() {
-    this.baseURL = 'https://ufoodapi.herokuapp.com'
+    this.baseURL = import.meta.env.VITE_APP_API_URL
     this.token = import.meta.env.VITE_APP_TOKEN
   }
 
