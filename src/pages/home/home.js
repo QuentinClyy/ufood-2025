@@ -37,7 +37,7 @@ export default {
     },
     totalPages() {
       if (!this.restaurants) return 1
-      return Math.ceil(this.restaurantsList.length / this.perPage)
+      return Math.ceil(this.restaurants.length / this.perPage)
     },
     uniqueGenres() {
       const allGenres = this.restaurants.flatMap((restaurant) => restaurant.genres)
