@@ -90,79 +90,37 @@
             <h3 class="font-semibold text-zinc-800 dark:text-zinc-200">Rating</h3>
 
             <div class="mt-2 flex items-start -space-x-0.5">
-              <template v-if="loading">
-                <span
-                  class="flex-grow h-4 rounded-full bg-gray-200 dark:bg-zinc-700 animate-pulse"
-                ></span>
-              </template>
-              <template v-else>
-                <button
-                  v-for="index in 5"
-                  :key="index"
-                  class="px-1 font-bold transition-colors duration-200 cursor-pointer"
-                  :class="{
-                    'text-yellow-500': index <= (hoverRating > 0 ? hoverRating : selectedRating),
-                    'text-gray-600 hover:text-yellow-500 ':
-                      index > (hoverRating > 0 ? hoverRating : selectedRating),
-                  }"
-                  @click="selectedRating = index"
-                  @mouseenter="hoverRating = index"
-                  @mouseleave="hoverRating = 0"
-                >
-                  ★
-                </button>
-              </template>
+              <rating v-model:rating="selectedRating" :clickable="true" :loading="loading" />
             </div>
           </div>
           <div class="mt-4 mb-6">
             <h3 class="font-semibold text-zinc-800 dark:text-zinc-200">Price Range</h3>
-            <div class="mt-2 flex flex-wrap gap-2">
-              <template v-if="loading">
-                <span
-                  class="flex-grow h-4 rounded-full bg-gray-200 dark:bg-zinc-700 animate-pulse"
-                ></span>
-              </template>
-              <template v-else>
-                <button
-                  v-for="priceRange in uniquePriceRange"
-                  :key="priceRange"
-                  class="flex-grow rounded-full px-3 py-1 text-xs font-medium transition-colors duration-200 cursor-pointer"
-                  :class="{
-                    'bg-emerald-500/50 text-white hover:bg-emerald-500/30':
-                      selectedPriceRanges.includes(priceRange),
-                    'bg-emerald-500/20 text-emerald-700 hover:bg-emerald-500/30 dark:text-emerald-300':
-                      !selectedPriceRanges.includes(priceRange),
-                  }"
-                  @click="togglePriceRangeFilter(priceRange)"
-                >
-                  {{ '$'.repeat(priceRange) }}
-                </button>
-              </template>
+            <div class="my-2 flex flex-wrap gap-2">
+              <tag
+                v-for="priceRange in uniquePriceRange"
+                :key="priceRange"
+                :text="'$'.repeat(priceRange)"
+                :clickable="true"
+                :color="'emerald'"
+                :active="selectedPriceRanges.includes(priceRange)"
+                :loading="loading"
+                :class="'flex-grow'"
+                @click="togglePriceRangeFilter(priceRange)"
+              />
             </div>
             <div>
               <h3 class="font-semibold text-zinc-800 dark:text-zinc-200">Genres</h3>
               <div class="mt-2 flex flex-wrap gap-2">
-                <template v-if="loading">
-                  <span
-                    class="flex-grow h-4 rounded-full bg-gray-200 dark:bg-zinc-700 animate-pulse"
-                  ></span>
-                </template>
-                <template v-else>
-                  <button
-                    v-for="genre in uniqueGenres"
-                    :key="genre"
-                    class="flex-grow rounded-full px-3 py-1 text-xs font-medium transition-colors duration-200 cursor-pointer"
-                    :class="{
-                      'bg-rose-500/50 text-white hover:bg-rose-500/30':
-                        selectedGenres.includes(genre),
-                      'bg-rose-500/20 text-rose-700 hover:bg-rose-500/30 dark:text-rose-300':
-                        !selectedGenres.includes(genre),
-                    }"
-                    @click="toggleGenreFilter(genre)"
-                  >
-                    {{ genre.charAt(0).toUpperCase() + genre.slice(1) }}
-                  </button>
-                </template>
+                <tag
+                  v-for="genre in uniqueGenres"
+                  :key="genre"
+                  :text="genre.charAt(0).toUpperCase() + genre.slice(1)"
+                  :clickable="true"
+                  :active="selectedGenres.includes(genre)"
+                  :loading="loading"
+                  :class="'flex-grow'"
+                  @click="toggleGenreFilter(genre)"
+                />
               </div>
             </div>
           </div>
@@ -177,7 +135,7 @@
             class="flex items-center justify-between relative overflow-hidden rounded-xl border-gray-200/60 bg-white/60 p-6 mb-6 dark:border-zinc-700 dark:bg-zinc-800"
           >
             <p class="justify-start text-gray-700 dark:text-gray-300">
-              {{ this.restaurantsQty }} résultats
+              {{ restaurantsQty }} résultats
             </p>
             <div class="justify-end text-gray-700 dark:text-gray-300">
               <div class="relative flex items-center justify-between space-x-2">
@@ -242,44 +200,10 @@
                     <h2 class="text-lg font-semibold text-zinc-900 dark:text-white">
                       {{ restaurant.name }}
                     </h2>
-                    <button
-                      type="button"
-                      class="cursor-pointer inline-flex items-center justify-center w-7 h-7 rounded-xl border border-gray-200 bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:bg-gray-50 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:hover:bg-zinc-700"
-                      @click.stop="toggleIsFavorite(restaurant.id)"
-                      :aria-pressed="restaurant.isFavorite"
-                      aria-label="Toggle favorite"
-                    >
-                      <svg
-                        v-if="!restaurant.isFavorite"
-                        xmlns="http://www.w3.org/2000/svg"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                        class="w-5 h-5 fill-none stroke-rose-500 dark:stroke-rose-400 transition-colors duration-200"
-                      >
-                        <path
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          stroke-width="2"
-                          d="M4.318 6.318a4.5 4.5 0 0 1 6.364 0L12 7.636l1.318-1.318a4.5
-                             4.5 0 0 1 6.364 6.364L12 21.364l-7.682-7.682a4.5
-                             4.5 0 0 1 0-6.364z"
-                        />
-                      </svg>
-
-                      <!-- filled heart -->
-                      <svg
-                        v-else
-                        xmlns="http://www.w3.org/2000/svg"
-                        viewBox="0 0 24 24"
-                        class="w-5 h-5 fill-rose-500 dark:fill-rose-400 transition-colors duration-200"
-                      >
-                        <path
-                          d="M4.318 6.318a4.5 4.5 0 0 1 6.364 0L12 7.636l1.318-1.318a4.5
-                                 4.5 0 0 1 6.364 6.364L12 21.364l-7.682-7.682a4.5
-                                 4.5 0 0 1 0-6.364z"
-                        />
-                      </svg>
-                    </button>
+                    <favorite-button
+                      :isFavorite="restaurant.isFavorite || false"
+                      @click="toggleIsFavorite(restaurant.id)"
+                    />
                   </div>
                   <span
                     v-if="isOpenNow(restaurant.opening_hours)"
@@ -298,37 +222,23 @@
                     {{ restaurantCity(restaurant.address) }}
                   </p>
                   <div class="flex items-center justify-end">
-                    <span
+                    <tag
                       v-for="genre in restaurant.genres"
                       :key="genre"
-                      class="ml-2 inline-flex items-center gap-1 rounded-full select-none bg-rose-500/20 px-2 py-0.5 text-xs font-medium text-rose-700 ring-1 ring-rose-500/20 dark:text-rose-300"
-                    >
-                      {{ genre.charAt(0).toUpperCase() + genre.slice(1) }}
-                    </span>
+                      :loading="loading"
+                      :text="genre.charAt(0).toUpperCase() + genre.slice(1)"
+                      color="rose"
+                    />
                   </div>
                 </div>
-                <div class="flex items-center justify-between">
-                  <div class="flex items-center -space-x-0.5">
-                    <span
-                      v-for="i in Math.round(restaurant.rating)"
-                      :key="i"
-                      class="text-yellow-500 px-1 font-bold select-none"
-                      >★</span
-                    >
-                    <span
-                      v-for="i in 5 - Math.round(restaurant.rating)"
-                      :key="i"
-                      class="text-gray-600 px-1 font-bold select-none"
-                      >★</span
-                    >
-                    <span class="px-2 dark:text-white"> {{ restaurant.rating.toFixed(1) }}/5 </span>
-                  </div>
+                <div class="flex items-center justify-between my-2">
+                  <rating :rating="restaurant.rating" />
                   <div class="flex items-center justify-end">
-                    <span
-                      class="ml-2 inline-flex items-center gap-1 rounded-full select-none bg-emerald-500/20 px-2 py-0.5 text-xs font-medium text-emerald-700 ring-1 ring-emerald-500/20 dark:text-emerald-300"
-                    >
-                      {{ '$'.repeat(restaurant.price_range) }}
-                    </span>
+                    <tag
+                      :text="'$'.repeat(restaurant.price_range)"
+                      :loading="loading"
+                      :color="'emerald'"
+                    />
                   </div>
                 </div>
               </div>

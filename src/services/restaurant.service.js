@@ -10,15 +10,10 @@ export default class RestaurantService {
   }
 
   async getRestaurants() {
-    const cachedData = sessionStorage.getItem(this.cacheKey)
-    if (cachedData) {
-      const { timestamp, data } = JSON.parse(cachedData)
-      const timeToExpire = 15 * 60 * 1000
+    const cachedData = this.getFromCache()
 
-      if (Date.now() - timestamp < timeToExpire) {
-        console.log('Successfully gotten restaurants from cache')
-        return data
-      }
+    if (cachedData) {
+      return cachedData
     }
 
     const response = await fetch(`${this.baseURL}/restaurants?limit=200`, {
@@ -30,11 +25,7 @@ export default class RestaurantService {
     const data = await response.json()
 
     if (data && data.items) {
-      const dataToCache = {
-        timestamp: Date.now(),
-        data,
-      }
-      sessionStorage.setItem(this.cacheKey, JSON.stringify(dataToCache))
+      this.cacheData(data)
 
       return data
     }
@@ -43,6 +34,12 @@ export default class RestaurantService {
   }
 
   async getRestaurantById(restaurantId) {
+    const cachedData = this.getFromCache()
+
+    if (cachedData) {
+      return cachedData.items.find((restaurant) => restaurant.id === restaurantId)
+    }
+
     const response = await fetch(`${this.baseURL}/restaurants/${restaurantId}`, {
       headers: {
         authorization: `${this.token}`,
@@ -52,13 +49,25 @@ export default class RestaurantService {
     return await response.json()
   }
 
-  async getUserVisits(userId) {
-    const response = await fetch(`${this.baseURL}/users/${userId}/restaurants/visits`, {
-      headers: {
-        authorization: `${this.token}`,
-      },
-    })
+  getFromCache() {
+    const cachedData = sessionStorage.getItem(this.cacheKey)
+    if (cachedData) {
+      const { timestamp, data } = JSON.parse(cachedData)
+      const timeToExpire = 15 * 60 * 1000
 
-    return await response.json()
+      if (Date.now() - timestamp < timeToExpire) {
+        console.log('Successfully gotten restaurants from cache')
+        return data
+      }
+    }
+    return null
+  }
+
+  cacheData(data) {
+    const dataToCache = {
+      timestamp: Date.now(),
+      data,
+    }
+    sessionStorage.setItem(this.cacheKey, JSON.stringify(dataToCache))
   }
 }

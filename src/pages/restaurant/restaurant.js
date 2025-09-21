@@ -1,14 +1,17 @@
 import RestaurantService from '@/services/restaurant.service.js'
 import { translateDay } from '@/util/translate.util.js'
+import Tag from '@/components/filters/tag.vue'
+import Rating from '@/components/filters/rating.vue'
+import FavoriteButton from '@/components/buttons/favorite-button.vue'
 
 const googleMapsApiKey = import.meta.env.VITE_APP_GOOGLE_MAPS_API_KEY
 const restaurantService = new RestaurantService()
 
 export default {
   name: 'Restaurant',
+  components: { FavoriteButton, Rating, Tag },
   data() {
     return {
-      loading: true,
       currentIndex: 0,
       showDirections: false,
       isFavorite: false,
@@ -20,8 +23,11 @@ export default {
     }
   },
   computed: {
+    loading() {
+      return Object.keys(this.restaurant).length === 0
+    },
     telHref() {
-      return `tel:${this.restaurant.tel.replace(/[^0-9+]/g, '')}`
+      return `tel:${this.restaurant.tel.replace(/[^0-9+]/g, '') || null}`
     },
     mapHref() {
       const dirUrl = `https://www.google.com/maps/dir/${this.userLocation.latitude},${this.userLocation.longitude}/${encodeURIComponent(this.restaurant.address)}/`
@@ -39,22 +45,26 @@ export default {
         : locUrl
     },
     currentPhoto() {
-      const arr = this.restaurant.pictures
+      const arr = this.loading ? [] : this.restaurant.pictures
       if (!arr.length) return ''
       return arr[this.currentIndex % arr.length]
     },
     photoCount() {
-      return this.restaurant.pictures.length
+      return this.loading ? 0 : this.restaurant.pictures.length
     },
   },
   methods: {
+    init() {
+      window.addEventListener('keydown', this.onKey)
+      this.initUserLocation()
+      this.fetchRestaurant()
+    },
     translateDay,
     async fetchRestaurant() {
       const id = this.$route.params.id
 
       const data = await restaurantService.getRestaurantById(id)
       if (data) {
-        this.loading = false
         this.restaurant = data
       }
     },
@@ -88,10 +98,7 @@ export default {
     },
   },
   mounted() {
-    // Optional global keyboard control
-    window.addEventListener('keydown', this.onKey)
-    this.initUserLocation()
-    this.fetchRestaurant()
+    this.init()
   },
   beforeUnmount() {
     window.removeEventListener('keydown', this.onKey)

@@ -1,6 +1,6 @@
 <template>
   <!-- Page background -->
-  <div class="min-h-screen bg-gray-100 dark:bg-zinc-900" v-if="!this.loading">
+  <div class="min-h-screen bg-gray-100 dark:bg-zinc-900">
     <div class="mx-auto max-w-none px-4 sm:px-6 lg:px-16 xl:px-24 2xl:px-32 py-10">
       <!-- Main layout grid -->
       <div class="grid grid-cols-1 gap-8 lg:grid-cols-3">
@@ -10,10 +10,10 @@
         >
           <!-- decorative glow -->
           <div
-            class="pointer-events-none absolute -top-20 -left-20 h-56 w-56 rounded-full bg-rose-200/50 blur-3xl"
+            class="pointer-events-none absolute -top-20 -left-20 h-56 w-56 rounded-full bg-slate-600 blur-3xl"
           ></div>
           <div
-            class="pointer-events-none absolute -bottom-24 -right-10 h-72 w-72 rounded-full bg-amber-200/60 blur-3xl"
+            class="pointer-events-none absolute -bottom-24 -right-10 h-72 w-72 rounded-full bg-indigo-600/30 blur-3xl"
           ></div>
 
           <div class="relative flex flex-col gap-6 p-6 sm:p-8 lg:p-10">
@@ -21,94 +21,47 @@
               class="flex flex-col items-start gap-4 sm:flex-row sm:items-end sm:justify-between"
             >
               <div>
-                <div class="flex flex-wrap gap-2">
-                  <span
-                    v-for="item in restaurant.genres"
-                    :key="item"
-                    class="inline-flex items-center rounded-full bg-rose-600/20 px-3 py-1 text-xs font-semibold text-rose-700 ring-1 ring-rose-600/20 dark:text-rose-300"
-                  >
-                    {{ item }}
-                  </span>
+                <div class="flex" v-if="loading">
+                  <tag :loading="loading" />
+                </div>
+                <div class="flex gap-2">
+                  <tag
+                    v-for="genre in restaurant.genres"
+                    :key="genre"
+                    :loading="loading"
+                    :text="genre.charAt(0).toUpperCase() + genre.slice(1)"
+                    color="rose"
+                  />
                 </div>
                 <h1
                   class="mt-3 text-3xl sm:text-4xl font-extrabold tracking-tight text-gray-900 dark:text-white"
+                  :class="
+                    loading
+                      ? 'h-10 w-60 rounded-full bg-gray-200 dark:bg-zinc-700 animate-pulse'
+                      : ''
+                  "
                 >
                   {{ restaurant.name }}
                 </h1>
 
-                <div class="mt-3 flex flex-wrap items-center gap-3 text-sm">
-                  <div class="flex items-center -space-x-0.5">
-                    <span
-                      v-for="i in Math.round(restaurant.rating)"
-                      :key="i"
-                      class="text-yellow-500 px-1 font-bold"
-                      >★</span
-                    >
-                    <span
-                      v-for="i in 5 - Math.round(restaurant.rating)"
-                      :key="i"
-                      class="text-gray-600 px-1 font-bold"
-                      >★</span
-                    >
-                  </div>
-                  <span
-                    class="inline-flex items-center rounded-full bg-white/70 px-2.5 py-1 font-medium text-gray-900 ring-1 ring-gray-200 backdrop-blur-sm dark:bg-zinc-800/60 dark:text-zinc-100 dark:ring-zinc-700"
-                  >
-                    {{ restaurant.rating.toFixed(1) }}/5
-                  </span>
+                <div class="mt-3 flex items-center gap-3 text-sm">
+                  <rating :rating="restaurant.rating" :loading="loading" />
                   <!--
                   <span class="text-gray-500 dark:text-zinc-400">
                     ({{ restaurant.reviewCount }} avis)
                   </span>
                   -->
-                  <span
-                    class="ml-2 inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2 py-0.5 text-xs font-medium text-emerald-700 ring-1 ring-emerald-500/20 dark:text-emerald-300"
-                  >
-                    {{ '$'.repeat(restaurant.price_range) }}
-                  </span>
+                  <tag
+                    :loading="loading"
+                    :text="`$`.repeat(restaurant.price_range)"
+                    color="emerald"
+                  />
                 </div>
               </div>
 
               <!-- Quick actions -->
               <div class="flex gap-3">
-                <button
-                  type="button"
-                  class="inline-flex items-center justify-center w-10 h-10 rounded-xl border border-gray-200 bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:bg-gray-50 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:hover:bg-zinc-700"
-                  @click="isFavorite = !isFavorite"
-                  :aria-pressed="isFavorite.toString()"
-                  aria-label="Toggle favorite"
-                >
-                  <!-- outline heart -->
-                  <svg
-                    v-if="!isFavorite"
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 24 24"
-                    class="w-5 h-5 fill-none stroke-rose-500 dark:stroke-rose-400 transition-colors duration-200"
-                  >
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M4.318 6.318a4.5 4.5 0 0 1 6.364 0L12 7.636l1.318-1.318a4.5
-                         4.5 0 0 1 6.364 6.364L12 21.364l-7.682-7.682a4.5
-                         4.5 0 0 1 0-6.364z"
-                    />
-                  </svg>
-
-                  <!-- filled heart -->
-                  <svg
-                    v-else
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 24 24"
-                    class="w-5 h-5 fill-rose-500 dark:fill-rose-400 transition-colors duration-200"
-                  >
-                    <path
-                      d="M4.318 6.318a4.5 4.5 0 0 1 6.364 0L12 7.636l1.318-1.318a4.5
-                             4.5 0 0 1 6.364 6.364L12 21.364l-7.682-7.682a4.5
-                             4.5 0 0 1 0-6.364z"
-                    />
-                  </svg>
-                </button>
+                <favorite-button :isFavorite="isFavorite" @click="isFavorite = !isFavorite" />
                 <!--
                 <a
                   :href="telHref"
@@ -130,11 +83,16 @@
                 @keydown.right.prevent="nextPhoto"
                 tabindex="0"
               >
+                <div
+                  v-if="loading"
+                  class="h-full w-full bg-gray-200 dark:bg-zinc-700 animate-pulse"
+                />
                 <img
+                  v-else
                   :src="currentPhoto"
-                  :alt="`${restaurant.name} photo ${currentIndex + 1} sur ${photoCount}`"
                   class="h-full w-full object-cover transition duration-500"
                   :key="currentPhoto"
+                  alt=""
                 />
               </div>
 
@@ -182,7 +140,7 @@
 
               <!-- Dots -->
               <div
-                v-if="photoCount > 1"
+                v-if="photoCount > 1 && !loading"
                 class="absolute inset-x-0 bottom-4 flex justify-center gap-2"
               >
                 <button
@@ -237,7 +195,11 @@
                       d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
                     />
                   </svg>
-                  <span class="leading-6">{{ restaurant.address }}</span>
+                  <span
+                    v-if="loading"
+                    class="w-full h-4 rounded-full leading-6 bg-gray-200 dark:bg-zinc-700 animate-pulse"
+                  ></span>
+                  <span v-else class="leading-6">{{ restaurant.address }}</span>
                 </div>
                 <div class="flex items-start gap-3">
                   <svg
@@ -251,7 +213,13 @@
                       d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
                     />
                   </svg>
-                  <a :href="telHref" class="leading-6 hover:underline">{{ restaurant.tel }}</a>
+                  <span
+                    v-if="loading"
+                    class="w-full h-4 rounded-full leading-6 bg-gray-200 dark:bg-zinc-700 animate-pulse"
+                  ></span>
+                  <a v-else :href="telHref" class="leading-6 hover:underline">{{
+                    restaurant.tel
+                  }}</a>
                 </div>
                 <div class="flex items-start gap-3">
                   <svg
@@ -265,7 +233,14 @@
                       d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
                     />
                   </svg>
-                  <div class="w-full">
+                  <div v-if="loading" class="w-full">
+                    <div
+                      v-for="i in 7"
+                      :key="i"
+                      class="my-2 h-4 rounded-full leading-6 bg-gray-200 dark:bg-zinc-700 animate-pulse"
+                    ></div>
+                  </div>
+                  <div v-else class="w-full">
                     <div
                       v-for="[day, hours] in Object.entries(restaurant.opening_hours)"
                       :key="day"
@@ -302,16 +277,18 @@
                       d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
                     />
                   </svg>
-                  <span class="leading-6"
-                    ><strong class="text-gray-900 dark:text-zinc-100">Genres: </strong>
-                    {{
-                      restaurant.genres
-                        .map(
-                          (genre) => genre.charAt(0).toUpperCase() + genre.slice(1).toLowerCase(),
-                        )
-                        .join(', ')
-                    }}
-                  </span>
+                  <div class="leading-6">
+                    <strong class="text-gray-900 dark:text-zinc-100">Genres: </strong>
+                    <div v-if="!loading">
+                      {{
+                        restaurant.genres
+                          .map(
+                            (genre) => genre.charAt(0).toUpperCase() + genre.slice(1).toLowerCase(),
+                          )
+                          .join(', ')
+                      }}
+                    </div>
+                  </div>
                 </div>
                 <div class="flex items-start gap-3">
                   <svg
@@ -325,10 +302,12 @@
                       d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
                     />
                   </svg>
-                  <span class="leading-6"
-                    ><strong class="text-gray-900 dark:text-zinc-100">Fourchette de prix:</strong>
-                    {{ '$'.repeat(restaurant.price_range) }}</span
-                  >
+                  <div class="leading-6">
+                    <strong class="text-gray-900 dark:text-zinc-100">Fourchette de prix:</strong>
+                    <div v-if="!loading">
+                      {{ '$'.repeat(restaurant.price_range) }}
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -348,7 +327,16 @@
       <section class="mt-10">
         <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">Galerie photos</h2>
         <!-- Gallery thumbs -->
-        <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+        <div v-if="loading">
+          <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+            <span
+              v-for="i in 6"
+              :key="i"
+              class="relative aspect-[3/2] lg:aspect-[2/1] bg-gray-200 dark:bg-zinc-700 rounded-2xl mb-3 animate-pulse"
+            />
+          </div>
+        </div>
+        <div v-else class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
           <button
             v-for="(picture, index) in restaurant.pictures"
             :key="index"
@@ -462,7 +450,6 @@
       </section>
     </div>
   </div>
-  <div v-else>Restaurant not found</div>
 </template>
 
 <script>

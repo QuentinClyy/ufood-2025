@@ -2,23 +2,30 @@ import { router } from '@/router/index.js'
 import RestaurantService from '@/services/restaurant.service.js'
 import OptionService from '@/services/options.service.js'
 import { normalizeString } from '@/util/string.util.js'
+import Tag from '@/components/filters/tag.vue'
+import Rating from '@/components/filters/rating.vue'
+import FavoriteButton from '@/components/buttons/favorite-button.vue'
 
 const restaurantService = new RestaurantService()
 const optionsService = new OptionService()
 
 export default {
   name: 'Home',
+  components: {
+    FavoriteButton,
+    Rating,
+    Tag,
+  },
   data() {
     return {
       sortOptions: [],
       sortKey: '',
       restaurants: [],
-      restaurantsQty: 0,
       user: null,
       searchTerm: '',
       selectedGenres: [],
       selectedPriceRanges: [],
-      selectedRating: null,
+      selectedRating: 0,
       hoverRating: 0,
       isFilterOpen: false,
       perPage: 21,
@@ -29,6 +36,7 @@ export default {
   },
   computed: {
     loading() {
+      // return true
       return this.restaurants.length === 0
     },
     currentPage() {
@@ -39,11 +47,24 @@ export default {
       if (!this.restaurants) return 1
       return Math.ceil(this.restaurants.length / this.perPage)
     },
+    restaurantsQty() {
+      return this.filtered ? this.restaurantsList.length : this.restaurants.length
+    },
+    filtered() {
+      return (
+        !!this.searchTerm ||
+        this.selectedGenres.length > 0 ||
+        this.selectedPriceRanges.length > 0 ||
+        this.selectedRating > 0
+      )
+    },
     uniqueGenres() {
+      if (this.loading) return ['']
       const allGenres = this.restaurants.flatMap((restaurant) => restaurant.genres)
       return [...new Set(allGenres)]
     },
     uniquePriceRange() {
+      if (this.loading) return ['']
       const allPriceRanges = this.restaurants.flatMap((restaurant) => restaurant.price_range)
       return [...new Set(allPriceRanges)]
     },
@@ -98,7 +119,8 @@ export default {
       if (this.selectedRating) {
         filtered = filtered.filter((restaurant) => {
           return (
-            restaurant.rating >= this.selectedRating && restaurant.rating <= this.selectedRating + 1
+            Number(restaurant.rating.toFixed(1)) >= this.selectedRating &&
+            Number(restaurant.rating.toFixed(1)) < this.selectedRating + 1
           )
         })
       }
@@ -122,7 +144,6 @@ export default {
       } catch (err) {
         console.error(err)
       }
-      this.restaurantsQty = data.total
       this.restaurants = data.items
     },
     initializeFavorites() {
@@ -152,7 +173,7 @@ export default {
     clearFilters() {
       this.selectedPriceRanges = []
       this.selectedGenres = []
-      this.selectedRating = null
+      this.selectedRating = 0
     },
     goToRestaurant(restaurantId) {
       router.push(`/restaurant/${restaurantId}`)
