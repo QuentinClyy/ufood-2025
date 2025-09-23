@@ -42,7 +42,7 @@ export default {
   name: 'rating',
   props: {
     rating: {
-      type: Number,
+      type: Number || undefined,
       required: true,
       validator: (value) => value >= 0 && value <= 5,
     },

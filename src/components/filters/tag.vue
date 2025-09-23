@@ -14,6 +14,21 @@
 </template>
 
 <script>
+const baseColors = {
+  rose: `bg-rose-500/20 text-rose-700 ring-rose-500/20 dark:text-rose-300`,
+  emerald: `bg-emerald-500/20 text-emerald-700 ring-emerald-500/20 dark:text-emerald-300`,
+}
+
+const clickableColors = {
+  rose: `hover:bg-rose-500/30`,
+  emerald: `hover:bg-emerald-500/30`,
+}
+
+const activeColors = {
+  rose: `bg-rose-500/50 text-white ring-rose-500/20`,
+  emerald: `bg-emerald-500/50 text-white ring-emerald-500/20`,
+}
+
 export default {
   name: 'tag',
   props: {
@@ -41,34 +56,16 @@ export default {
   emits: ['click'],
   computed: {
     classes() {
-      const baseColors = {
-        [`bg-${this.color}-500/20`]: true,
-        [`text-${this.color}-700`]: true,
-        [`ring-${this.color}-500/20`]: true,
-        [`dark:text-${this.color}-300`]: true,
-      }
-
-      const clickableBaseClasses = {
-        'cursor-pointer': true,
-        'transition-colors duration-200': true,
-        [`hover:bg-${this.color}-500/30`]: true,
-      }
+      let classList = baseColors[this.color]
+      const classClickable = ' cursor-pointer transition-colors duration-200 '
 
       if (this.active) {
-        return {
-          ...clickableBaseClasses,
-          [`bg-${this.color}-500/50`]: true,
-          'text-white': true,
-          [`ring-${this.color}-500/20`]: true,
-        }
+        classList = classClickable + activeColors[this.color]
       } else if (this.clickable) {
-        return {
-          ...baseColors,
-          ...clickableBaseClasses,
-        }
-      } else {
-        return baseColors
+        classList += classClickable + clickableColors[this.color]
       }
+
+      return classList
     },
   },
 }

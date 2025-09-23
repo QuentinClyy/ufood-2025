@@ -66,7 +66,7 @@ export default {
     uniquePriceRange() {
       if (this.loading) return ['']
       const allPriceRanges = this.restaurants.flatMap((restaurant) => restaurant.price_range)
-      return [...new Set(allPriceRanges)]
+      return [...new Set(allPriceRanges.sort((a, b) => a - b))]
     },
     restaurantsList() {
       let filtered = [...this.restaurants]
