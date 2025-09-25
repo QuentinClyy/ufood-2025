@@ -10,10 +10,10 @@
         >
           <!-- decorative glow -->
           <div
-            class="pointer-events-none absolute -top-20 -left-20 h-56 w-56 rounded-full bg-slate-600 blur-3xl"
+            class="pointer-events-none absolute -top-20 -left-20 h-56 w-56 rounded-full bg-slate-400/30 dark:bg-slate-600 blur-3xl"
           ></div>
           <div
-            class="pointer-events-none absolute -bottom-24 -right-10 h-72 w-72 rounded-full bg-indigo-600/30 blur-3xl"
+            class="pointer-events-none absolute -bottom-24 -right-10 h-72 w-72 rounded-full bg-indigo-400/20 dark:bg-indigo-600/30 blur-3xl"
           ></div>
 
           <div class="relative flex flex-col gap-6 p-6 sm:p-8 lg:p-10">
@@ -178,23 +178,7 @@
               </h2>
               <div class="mt-4 space-y-4 text-gray-700 dark:text-zinc-300">
                 <div class="flex items-start gap-3">
-                  <svg
-                    class="w-5 h-5 stroke-gray-600 dark:stroke-zinc-400 mt-0.5"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
-                    />
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
-                    />
-                  </svg>
+                  <PinIcon />
                   <span
                     v-if="loading"
                     class="w-full h-4 rounded-full leading-6 bg-gray-200 dark:bg-zinc-700 animate-pulse"
@@ -202,17 +186,7 @@
                   <span v-else class="leading-6">{{ restaurant.address }}</span>
                 </div>
                 <div class="flex items-start gap-3">
-                  <svg
-                    class="w-5 h-5 stroke-gray-600 dark:stroke-zinc-400 mt-0.5"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
-                    />
-                  </svg>
+                  <PhoneIcon />
                   <span
                     v-if="loading"
                     class="w-full h-4 rounded-full leading-6 bg-gray-200 dark:bg-zinc-700 animate-pulse"
@@ -222,23 +196,13 @@
                   }}</a>
                 </div>
                 <div class="flex items-start gap-3">
-                  <svg
-                    class="w-5 h-5 stroke-gray-600 dark:stroke-zinc-400 mt-0.5"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-                    />
-                  </svg>
+                  <ClockIcon />
                   <div v-if="loading" class="w-full">
                     <div
                       v-for="i in 7"
                       :key="i"
                       class="my-2 h-4 rounded-full leading-6 bg-gray-200 dark:bg-zinc-700 animate-pulse"
-                    ></div>
+                    />
                   </div>
                   <div v-else class="w-full">
                     <div
@@ -246,12 +210,12 @@
                       :key="day"
                       class="grid grid-cols-2 items-center gap-y-2 py-1 text-sm sm:text-base"
                     >
-                      <strong class="text-gray-900 dark:text-zinc-100">{{
-                        translateDay(day.charAt(0).toUpperCase() + day.slice(1))
-                      }}</strong>
-                      <span v-if="hours" class="text-gray-700 dark:text-zinc-300">{{
-                        parseOpeningHours(hours)
-                      }}</span>
+                      <strong class="text-gray-900 dark:text-zinc-100">
+                        {{ translateDay(day.charAt(0).toUpperCase() + day.slice(1)) }}
+                      </strong>
+                      <span v-if="hours" class="text-gray-700 dark:text-zinc-300">
+                        {{ parseOpeningHours(hours) }}
+                      </span>
                       <span v-else class="text-gray-700 dark:text-zinc-300">Fermé</span>
                     </div>
                   </div>
@@ -266,17 +230,7 @@
               <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Détails</h2>
               <div class="mt-4 space-y-4 text-gray-700 dark:text-zinc-300">
                 <div class="flex items-start gap-3">
-                  <svg
-                    class="w-5 h-5 stroke-gray-600 dark:stroke-zinc-400 mt-0.5"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
-                    />
-                  </svg>
+                  <BookIcon />
                   <div class="leading-6">
                     <strong class="text-gray-900 dark:text-zinc-100">Genres: </strong>
                     <div v-if="!loading">
@@ -291,17 +245,7 @@
                   </div>
                 </div>
                 <div class="flex items-start gap-3">
-                  <svg
-                    class="w-5 h-5 stroke-gray-600 dark:stroke-zinc-400 mt-0.5"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                    />
-                  </svg>
+                  <PriceIcon />
                   <div class="leading-6">
                     <strong class="text-gray-900 dark:text-zinc-100">Fourchette de prix:</strong>
                     <div v-if="!loading">
@@ -371,37 +315,14 @@
             <span class="text-sm font-medium text-gray-700 dark:text-zinc-300">
               {{ showDirections ? 'Itinéraire' : 'Emplacement' }}
             </span>
-            <label class="relative inline-block cursor-pointer">
-              <input
-                type="checkbox"
-                :checked="showDirections"
-                @change="toggleDirections"
-                class="sr-only"
-              />
-              <div
-                class="w-16 h-8 rounded-full transition-all duration-300 shadow-inner"
-                :class="showDirections ? 'bg-blue-500' : 'bg-gray-300 dark:bg-gray-600'"
-              >
-                <div
-                  class="absolute top-0.5 w-7 h-7 bg-white rounded-full shadow-md transition-all duration-300 flex items-center justify-center"
-                  :class="showDirections ? 'left-8' : 'left-0.5'"
-                >
-                  <!-- Location Pin Icon -->
-                  <svg v-if="!showDirections" class="w-4 h-4 text-gray-600" viewBox="0 0 24 24">
-                    <path
-                      d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"
-                    />
-                  </svg>
-
-                  <!-- Directions Icon -->
-                  <svg v-if="showDirections" class="w-4 h-4 text-blue-600" viewBox="0 0 24 24">
-                    <path
-                      d="M21.71 11.29l-9-9a.996.996 0 00-1.41 0l-9 9a1.003 1.003 0 000 1.42l9 9a1.003 1.003 0 001.42 0l9-9a1.003 1.003 0 000-1.42zM14 14.5V12h-4v3H8v-4c0-.55.45-1 1-1h5V7.5l3.5 3.5-3.5 3.5z"
-                    />
-                  </svg>
-                </div>
-              </div>
-            </label>
+            <toggle-button :toggled="showDirections" @update:toggled="showDirections = $event">
+              <template v-slot:active-icon>
+                <DirectionIcon :color="'blue'" />
+              </template>
+              <template v-slot:inactive-icon>
+                <PinIcon :small="true" :size="' w-4 h-4 '" />
+              </template>
+            </toggle-button>
           </div>
         </div>
 
@@ -426,7 +347,7 @@
             <div class="rounded-xl bg-white/90 p-4 shadow-lg backdrop-blur-sm dark:bg-zinc-900/90">
               <div class="flex items-start gap-3">
                 <div class="mt-0.5">
-                  <svg class="w-5 h-5 text-gray-600 dark:text-zinc-400" viewBox="0 0 24 24">
+                  <svg class="w-5 h-5 fill-gray-600 dark:fill-zinc-400" viewBox="0 0 24 24">
                     <path
                       d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"
                     />

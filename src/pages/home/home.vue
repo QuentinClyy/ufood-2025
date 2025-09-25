@@ -7,38 +7,11 @@
         <!-- Search bar -->
         <div class="lg:col-span-5 flex items-center justify-between space-x-2">
           <button
-            class="p-2 rounded-lg text-zinc-600 dark:text-zinc-400 hover:bg-gray-200 dark:hover:bg-zinc-700 cursor-pointer"
+            class="p-2 rounded-lg hover:bg-gray-200 dark:hover:bg-zinc-700 cursor-pointer"
             @click="isFilterOpen = !isFilterOpen"
           >
-            <svg
-              v-if="!isFilterOpen"
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              stroke-width="1.5"
-              stroke="currentColor"
-              class="w-6 h-6 fill-none"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                d="m14.08,14.93c0-1.25,0-1.87.28-2.4.2-.38.52-.66,
-                1.07-1.04.22-.15.47-.32.77-.52l3.6-2.4c.26-.17.39-.26.46-.39.07-.13.07-.29.07-.6v-2.34c0-.56,
-                0-.84-.17-1.02-.17-.17-.45-.17-1.02-.17h-7.73s1.2,0,1.2,0h-7.73c-.56,
-                0-.84,0-1.02.17-.17.17-.17.45-.17,1.02v2.34c0,.31,0,.47.07.6.07.13.2.22.46.39l3.6,
-                2.4c1.04.69,1.56,1.04,1.84,1.56.28.53.28,1.15.28,2.4v5.78l4.16-2.08v-3.7c0-1.25,
-                0-1.87.28-2.4.16-.3.39-.54.76-.81"
-              />
-            </svg>
-            <svg
-              v-else
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              stroke-width="1.5"
-              stroke="currentColor"
-              class="w-6 h-6"
-            >
-              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
+            <FilterIcon v-if="!isFilterOpen" />
+            <CloseIcon v-else />
           </button>
           <input
             placeholder="Search..."
@@ -54,46 +27,30 @@
           <div class="flex items-center justify-between">
             <h2 class="text-xl font-bold text-zinc-900 dark:text-white">Filters</h2>
             <button
-              class="p-2 rounded-lg text-zinc-600 dark:text-zinc-400 hover:bg-gray-200 dark:hover:bg-zinc-700 cursor-pointer"
+              class="p-2 rounded-lg hover:bg-gray-200 dark:hover:bg-zinc-700 cursor-pointer"
               @click="clearFilters()"
             >
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="w-6 h-6">
-                <path
-                  class="fill-zinc-600 dark:fill-zinc-400"
-                  d="m19.73,7.24s0,0,0,0c0,.06,0,.12,0,.17,0,.04,0,.08,0,.08-.03.03-.16.12-.28.2l-.5.33-3.1,
-                  2.06c-.3.2-.56.37-.75.51-.42.26-.94.65-1.27,1.27-.35.66-.35,1.37-.35,
-                  2.68v3.33l-1.58.79h0l-1.4.7v-2.92s-1.19,1.19-1.19,1.19v2.69c0,.21.11.4.28.51.1.06.2.09.31.09.09,0,
-                  .18-.02.27-.06l4.16-2.08c.2-.1.33-.31.33-.53v-3.7c0-1.15,
-                  0-1.72.21-2.12.15-.29.41-.54.87-.83.21-.15.46-.32.75-.51l3.6-2.4s.05-.03.07-.05h0c.25-.17.45-.31.58-.55.14-.26.14-.52.14-.88v-1.15l-1.19,1.19Z"
-                />
-                <path
-                  class="fill-zinc-600 dark:fill-zinc-400"
-                  d="m3.88,8.68l3.6,2.4c.75.5,1.17.79,1.42,
-                  1.06l.84-.84c-.36-.38-.86-.72-1.6-1.21l-3.6-2.4c-.12-.08-.25-.17-.25-.15-.01-.04-.01-.2-.01-.34v-2.34c0-.22,
-                  0-.46.02-.58.12-.02.36-.02.58-.02h11.9l1.19-1.19H4.87c-.65,0-1.09,0-1.44.35-.35.35-.35.78-.35,1.44v2.34c0,
-                  .36,0,.62.14.88.14.26.35.4.65.6Z"
-                />
-                <line
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="1.5"
-                  stroke="currentColor"
-                  x1="2.62"
-                  y1="21.38"
-                  x2="21.38"
-                  y2="2.62"
-                />
-              </svg>
+              <FilterIcon :clear-filter="true" />
             </button>
           </div>
-          <div class="mt-4 mb-6">
+          <div class="my-2 flex items-center">
+            <span class="pr-2 font-semibold text-zinc-800 dark:text-zinc-200"> Open now: </span>
+            <ToggleButton
+              :toggled="filterOpenNow"
+              @update:toggled="filterOpenNow = $event"
+              :size="'w-8 h-4'"
+              :dot-size="'w-3 h-3'"
+              :left-position="'left-4'"
+            />
+          </div>
+          <div class="my-2">
             <h3 class="font-semibold text-zinc-800 dark:text-zinc-200">Rating</h3>
 
             <div class="mt-2 flex items-start -space-x-0.5">
               <rating v-model:rating="selectedRating" :clickable="true" :loading="loading" />
             </div>
           </div>
-          <div class="mt-4 mb-6">
+          <div class="mt-2 mb-6">
             <h3 class="font-semibold text-zinc-800 dark:text-zinc-200">Price Range</h3>
             <div class="my-2 flex flex-wrap gap-2">
               <tag

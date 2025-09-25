@@ -10,24 +10,24 @@
         :key="index"
         class="px-1 font-bold transition-colors duration-200 cursor-pointer"
         :class="{
-          'text-yellow-500': index <= (hoverRating > 0 ? hoverRating : selectedRating),
-          'text-gray-600 hover:text-yellow-500':
+          'fill-yellow-500': index <= (hoverRating > 0 ? hoverRating : selectedRating),
+          'fill-gray-600 hover:fill-yellow-500':
             index > (hoverRating > 0 ? hoverRating : selectedRating),
         }"
         @click="selectedRating = index"
         @mouseenter="hoverRating = index"
         @mouseleave="hoverRating = 0"
       >
-        ★
+        <StarIcon />
       </span>
     </div>
     <div v-else class="flex items-center">
-      <span v-for="i in filledStars" :key="i" class="text-yellow-500 px-1 font-bold select-none"
-        >★</span
-      >
-      <span v-for="i in emptyStars" :key="i" class="text-gray-600 px-1 font-bold select-none"
-        >★</span
-      >
+      <span v-for="i in filledStars" :key="i" class="px-0.5 fill-yellow-500 select-none">
+        <StarIcon />
+      </span>
+      <span v-for="i in emptyStars" :key="i" class="fill-gray-600 px-0.5 select-none">
+        <StarIcon />
+      </span>
       <span
         class="ml-2 inline-flex items-center rounded-full bg-white/70 px-2.5 py-1 font-medium text-gray-900 ring-1 ring-gray-200 backdrop-blur-sm dark:bg-zinc-800/60 dark:text-zinc-100 dark:ring-zinc-700"
       >
@@ -38,8 +38,13 @@
 </template>
 
 <script>
+import StarIcon from '@/assets/icons/star.vue'
+
 export default {
   name: 'rating',
+  components: {
+    StarIcon,
+  },
   props: {
     rating: {
       type: Number || undefined,

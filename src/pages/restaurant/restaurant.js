@@ -3,13 +3,31 @@ import { translateDay } from '@/util/translate.util.js'
 import Tag from '@/components/filters/tag.vue'
 import Rating from '@/components/filters/rating.vue'
 import FavoriteButton from '@/components/buttons/favorite-button.vue'
+import ToggleButton from '@/components/buttons/toggle-button.vue'
+import PinIcon from '@/assets/icons/pin.vue'
+import DirectionIcon from '@/assets/icons/direction.vue'
+import PhoneIcon from '@/assets/icons/phone.vue'
+import ClockIcon from '@/assets/icons/clock.vue'
+import BookIcon from '@/assets/icons/book.vue'
+import PriceIcon from '@/assets/icons/price.vue'
 
 const googleMapsApiKey = import.meta.env.VITE_APP_GOOGLE_MAPS_API_KEY
 const restaurantService = new RestaurantService()
 
 export default {
   name: 'Restaurant',
-  components: { FavoriteButton, Rating, Tag },
+  components: {
+    FavoriteButton,
+    Rating,
+    Tag,
+    ToggleButton,
+    PinIcon,
+    DirectionIcon,
+    PhoneIcon,
+    ClockIcon,
+    BookIcon,
+    PriceIcon,
+  },
   data() {
     return {
       currentIndex: 0,

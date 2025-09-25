@@ -5,6 +5,9 @@ import { normalizeString } from '@/util/string.util.js'
 import Tag from '@/components/filters/tag.vue'
 import Rating from '@/components/filters/rating.vue'
 import FavoriteButton from '@/components/buttons/favorite-button.vue'
+import FilterIcon from '@/assets/icons/filter.vue'
+import CloseIcon from '@/assets/icons/close.vue'
+import ToggleButton from '@/components/buttons/toggle-button.vue'
 
 const restaurantService = new RestaurantService()
 const optionsService = new OptionService()
@@ -12,9 +15,12 @@ const optionsService = new OptionService()
 export default {
   name: 'Home',
   components: {
+    ToggleButton,
     FavoriteButton,
     Rating,
     Tag,
+    FilterIcon,
+    CloseIcon,
   },
   data() {
     return {
@@ -23,6 +29,7 @@ export default {
       restaurants: [],
       user: null,
       searchTerm: '',
+      filterOpenNow: false,
       selectedGenres: [],
       selectedPriceRanges: [],
       selectedRating: 0,
@@ -86,6 +93,10 @@ export default {
 
           return 0
         })
+      }
+
+      if (this.filterOpenNow) {
+        filtered = filtered.filter((restaurant) => this.isOpenNow(restaurant.opening_hours))
       }
 
       if (this.searchTerm) {
