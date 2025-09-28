@@ -40,4 +40,6 @@ L'application sera disponible à l'adresse http://localhost:5173/
 
 ## Pour tester la gestion de l'absence de visite:
 
-1. Ajouter un caractère à l'id du user dans l'url (une page sans visite devrait apparaître)
+1. Aller à l'url suivant (autre user avec aucune visite) :
+
+http://localhost:5173/user/68ba30f917e9de250c9193a8
