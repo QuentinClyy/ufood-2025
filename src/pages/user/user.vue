@@ -72,7 +72,7 @@
           <div v-else class="text-center text-gray-600 dark:text-zinc-400 mt-6">
             <p>Aucune visite enregistrée.</p>
             <a
-              href="/public"
+              href="/"
               class="mt-4 inline-block rounded-lg bg-blue-600 px-5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700"
             >
               Aller à l'accueil
@@ -86,5 +86,6 @@
 
 <script>
 import user from './user'
+//Visual studio souligne "home" en rouge mais le code fonctionne
 export default user
 </script>

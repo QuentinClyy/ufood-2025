@@ -375,6 +375,7 @@
 
 <script>
 import restaurant from './restaurant.js'
+//Visual studio souligne "home" en rouge mais le code fonctionne
 export default restaurant
 </script>
 

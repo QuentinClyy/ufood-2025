@@ -231,6 +231,6 @@
 <style></style>
 <script>
 import home from './home.js'
-
+//Visual studio souligne "home" en rouge mais le code fonctionne
 export default home
 </script>
