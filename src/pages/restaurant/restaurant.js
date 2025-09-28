@@ -40,6 +40,14 @@ export default {
       restaurant: {},
     }
   },
+  watch: {
+    '$route.params.id': {
+      handler() {
+        this.fetchRestaurant()
+      },
+      immediate: false,
+    },
+  },
   computed: {
     loading() {
       return Object.keys(this.restaurant).length === 0

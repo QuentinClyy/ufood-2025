@@ -7,4 +7,6 @@ export default class AuthService {
   registerToken(token) {
     this.token = token
   }
+
+  getUser() {}
 }
