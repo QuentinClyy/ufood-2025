@@ -8,9 +8,14 @@ import FavoriteButton from '@/components/buttons/favorite-button.vue'
 import FilterIcon from '@/assets/icons/filter.vue'
 import CloseIcon from '@/assets/icons/close.vue'
 import ToggleButton from '@/components/buttons/toggle-button.vue'
+import VisitsService from '@/services/visits.service.js'
+import VisitModal from '@/components/modals/visit-modal/visit-modal.vue'
+import FavoritesService from '@/services/favorites.service.js'
 
 const restaurantService = new RestaurantService()
 const optionsService = new OptionService()
+const visitsService = new VisitsService()
+const favoriteService = new FavoritesService()
 
 export default {
   name: 'Home',
@@ -21,6 +26,7 @@ export default {
     Tag,
     FilterIcon,
     CloseIcon,
+    VisitModal,
   },
   data() {
     return {
@@ -30,12 +36,16 @@ export default {
       user: null,
       searchTerm: '',
       filterOpenNow: false,
+      filterFavorites: false,
       selectedGenres: [],
       selectedPriceRanges: [],
       selectedRating: 0,
       hoverRating: 0,
       isFilterOpen: false,
       perPage: 21,
+      isVisitModalOpen: false,
+      selectedRestaurantForVisit: null,
+      favoriteList: [],
     }
   },
   mounted() {
@@ -43,7 +53,6 @@ export default {
   },
   computed: {
     loading() {
-      // return true
       return this.restaurants.length === 0
     },
     currentPage() {
@@ -52,13 +61,15 @@ export default {
     },
     totalPages() {
       if (!this.restaurants) return 1
-      return Math.ceil(this.restaurants.length / this.perPage)
+      return Math.ceil(this.restaurantsQty / this.perPage)
     },
     restaurantsQty() {
       return this.filtered ? this.restaurantsList.length : this.restaurants.length
     },
     filtered() {
       return (
+        this.filterOpenNow ||
+        this.filterFavorites ||
         !!this.searchTerm ||
         this.selectedGenres.length > 0 ||
         this.selectedPriceRanges.length > 0 ||
@@ -97,6 +108,10 @@ export default {
 
       if (this.filterOpenNow) {
         filtered = filtered.filter((restaurant) => this.isOpenNow(restaurant.opening_hours))
+      }
+
+      if (this.filterFavorites) {
+        filtered = filtered.filter((restaurant) => restaurant.isFavorite)
       }
 
       if (this.searchTerm) {
@@ -140,11 +155,11 @@ export default {
     },
   },
   methods: {
-    async init() {
+    init() {
       this.sortOptions = optionsService.getSortOptions()
       this.sortKey = this.sortOptions[0]
 
-      await this.fetchRestaurants()
+      this.fetchRestaurants()
       this.initializeFavorites()
     },
     async fetchRestaurants() {
@@ -157,11 +172,15 @@ export default {
       }
       this.restaurants = data.items
     },
-    initializeFavorites() {
+    async initializeFavorites() {
+      this.favoriteList = await favoriteService.getFavoriteList('63952a1a5dd5773ca2691539')
+
       this.restaurants = this.restaurants.map((restaurant) => {
         return {
           ...restaurant,
-          isFavorite: false,
+          isFavorite: this.favoriteList.restaurants.some(
+            (partialRestaurant) => partialRestaurant.id === restaurant.id,
+          ),
         }
       })
     },
@@ -189,15 +208,19 @@ export default {
     goToRestaurant(restaurantId) {
       router.push(`/restaurant/${restaurantId}`)
     },
-    toggleIsFavorite(restaurantId) {
-      if (!restaurantId) return false
-      this.restaurants = this.restaurants.map((restaurant) => {
-        if (restaurant.id === restaurantId)
-          return {
-            ...restaurant,
-            isFavorite: !restaurant.isFavorite,
-          }
+    async handleFavorite(restaurantId) {
+      if (!restaurantId) return
 
+      this.restaurants.map(async (restaurant) => {
+        if (restaurant.id === restaurantId) {
+          restaurant.isFavorite = !restaurant.isFavorite
+          restaurant.isFavorite
+            ? await favoriteService.addRestaurantToFavorites(this.favoriteList.id, restaurantId)
+            : await favoriteService.deleteRestaurantFromFavorites(
+                this.favoriteList.id,
+                restaurantId,
+              )
+        }
         return restaurant
       })
     },
@@ -224,6 +247,31 @@ export default {
     parseTime(time) {
       const [hour, minute] = time.split(':').map(Number)
       return hour * 60 + minute
+    },
+    openVisitModal(restaurantId, event) {
+      event.stopPropagation()
+      this.selectedRestaurantForVisit = restaurantId
+      this.isVisitModalOpen = true
+    },
+    closeVisitModal() {
+      this.isVisitModalOpen = false
+      this.selectedRestaurantForVisit = null
+    },
+    async handleVisitSubmit(visitData) {
+      try {
+        // TODO: Replace with actual user ID from auth service
+        const userId = '69098b9b4dbbc5ce277f6004'
+
+        await visitsService.createVisit(userId, this.selectedRestaurantForVisit, visitData)
+
+        this.closeVisitModal()
+
+        alert('Visite enregistrée avec succès!')
+      } catch (error) {
+        console.error('Error creating visit:', error)
+
+        alert("Erreur lors de l'enregistrement de la visite")
+      }
     },
   },
 }

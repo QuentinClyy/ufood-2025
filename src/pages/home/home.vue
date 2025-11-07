@@ -43,6 +43,18 @@
               :left-position="'left-4'"
             />
           </div>
+          <div class="my-2 flex items-center">
+            <span class="pr-2 font-semibold text-zinc-800 dark:text-zinc-200">
+              Show favorites:
+            </span>
+            <ToggleButton
+              :toggled="filterFavorites"
+              @update:toggled="filterFavorites = $event"
+              :size="'w-8 h-4'"
+              :dot-size="'w-3 h-3'"
+              :left-position="'left-4'"
+            />
+          </div>
           <div class="my-2">
             <h3 class="font-semibold text-zinc-800 dark:text-zinc-200">Rating</h3>
 
@@ -159,7 +171,7 @@
                     </h2>
                     <favorite-button
                       :isFavorite="restaurant.isFavorite || false"
-                      @click="toggleIsFavorite(restaurant.id)"
+                      @click="handleFavorite(restaurant.id)"
                     />
                   </div>
                   <span
@@ -198,6 +210,13 @@
                     />
                   </div>
                 </div>
+                <button
+                  type="button"
+                  @click="openVisitModal(restaurant.id, $event)"
+                  class="w-full mt-3 rounded-xl bg-gradient-to-r from-gray-900 to-gray-700 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:from-gray-800 hover:to-gray-600 hover:shadow-md dark:from-white dark:to-zinc-200 dark:text-gray-900 dark:hover:from-zinc-100 dark:hover:to-zinc-300 cursor-pointer"
+                >
+                  Enregistrer une visite
+                </button>
               </div>
             </template>
           </div>
@@ -225,12 +244,16 @@
         </section>
       </div>
     </div>
+    <visit-modal
+      :is-open="isVisitModalOpen"
+      :restaurant-id="selectedRestaurantForVisit"
+      @close="closeVisitModal"
+      @submit="handleVisitSubmit"
+    />
   </div>
 </template>
 
-<style></style>
 <script>
 import home from './home.js'
-//Visual studio souligne "home" en rouge mais le code fonctionne
 export default home
 </script>

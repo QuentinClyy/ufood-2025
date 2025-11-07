@@ -3,6 +3,8 @@ import RestaurantService from '@/services/restaurant.service.js'
 import { router } from '@/router/index.js'
 import UserService from '@/services/user.service.js'
 import Rating from '@/components/filters/rating.vue'
+import VisitModal from '@/components/modals/visit-modal/visit-modal.vue'
+import ExpandButton from '@/components/buttons/expand-button.vue'
 
 const userService = new UserService()
 const visitService = new VisitsService()
@@ -10,11 +12,14 @@ const restaurantService = new RestaurantService()
 
 export default {
   name: 'UserProfile',
-  components: { Rating },
+  components: { ExpandButton, VisitModal, Rating },
   data() {
     return {
       user: {},
       loading: true,
+      isVisitModalOpen: false,
+      selectedVisit: null,
+      visitsExpanded: true,
     }
   },
   methods: {
@@ -38,39 +43,37 @@ export default {
       }
     },
     async processVisits(visits) {
-      const aggregatedData = visits.reduce((acc, visit) => {
-        const existingItemIndex = acc.findIndex(
-          (visitToFind) => visitToFind.restaurant_id === visit.restaurant_id,
-        )
+      const restaurantCache = new Map()
 
-        if (existingItemIndex > -1) {
-          acc[existingItemIndex].count += 1
-          acc[existingItemIndex].comments.push(visit.comment)
-          acc[existingItemIndex].rating = Number(
-            ((acc[existingItemIndex].rating + visit.rating) / 2).toFixed(1),
-          )
-          acc[existingItemIndex].dates.push(visit.date)
-        } else {
-          acc.push({
-            ...visit,
-            comments: [visit.comment],
-            dates: [visit.date],
-            count: 1,
-          })
+      const visitPromises = visits.map(async (visit) => {
+        const restaurantId = visit.restaurant_id
+
+        if (!restaurantCache.has(restaurantId)) {
+          const restaurantPromise = restaurantService.getRestaurantById(restaurantId)
+          restaurantCache.set(restaurantId, restaurantPromise)
         }
 
-        return acc
-      }, [])
+        const restaurant = await restaurantCache.get(restaurantId)
 
-      const restaurantPromises = aggregatedData.map(async (visit) => {
-        const restaurant = await restaurantService.getRestaurantById(visit.restaurant_id)
-        return { ...visit, restaurantName: restaurant.name }
+        return {
+          ...visit,
+          restaurantName: restaurant.name,
+        }
       })
 
-      return await Promise.all(restaurantPromises)
+      return await Promise.all(visitPromises)
     },
     goToRestaurant(restaurantId) {
       router.push(`/restaurant/${restaurantId}`)
+    },
+    openVisitModal(visit, event) {
+      event.stopPropagation()
+      this.selectedVisit = visit
+      this.isVisitModalOpen = true
+    },
+    closeVisitModal() {
+      this.isVisitModalOpen = false
+      this.selectedVisit = null
     },
   },
   mounted() {

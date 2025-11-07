@@ -62,7 +62,7 @@ export default {
       this.restaurants = data.items
     },
     async login() {
-      this.userId = '5f5fecdb504ca60004311af1'
+      this.userId = '69098b9b4dbbc5ce277f6004'
       this.user = await userService.getUserById(this.userId)
     },
     async logout() {

@@ -61,7 +61,7 @@
 
               <!-- Quick actions -->
               <div class="flex gap-3">
-                <favorite-button :isFavorite="isFavorite" @click="isFavorite = !isFavorite" />
+                <favorite-button :isFavorite="isFavorite" @click="handleFavorite()" />
                 <!--
                 <a
                   :href="telHref"
@@ -99,7 +99,7 @@
               <!-- Prev button -->
               <button
                 type="button"
-                class="absolute left-3 top-1/2 -translate-y-1/2 inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/90 backdrop-blur-md shadow-lg ring-1 ring-gray-200/50 transition-all duration-200 hover:bg-white hover:scale-110 hover:shadow-xl focus:outline-none dark:bg-zinc-800/90 dark:ring-zinc-600/50 dark:hover:bg-zinc-700 group"
+                class="absolute left-3 top-1/2 -translate-y-1/2 inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/90 backdrop-blur-md shadow-lg ring-1 ring-gray-200/50 transition-all duration-200 hover:bg-white hover:scale-110 hover:shadow-xl focus:outline-none dark:bg-zinc-800/90 dark:ring-zinc-600/50 dark:hover:bg-zinc-700 group cursor-pointer"
                 aria-label="Image précédente"
                 @click="prevPhoto"
                 v-if="photoCount > 1"
@@ -120,7 +120,7 @@
               <!-- Next button -->
               <button
                 type="button"
-                class="absolute right-3 top-1/2 -translate-y-1/2 inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/90 backdrop-blur-md shadow-lg ring-1 ring-gray-200/50 transition-all duration-200 hover:bg-white hover:scale-110 hover:shadow-xl focus:outline-none dark:bg-zinc-800/90 dark:ring-zinc-600/50 dark:hover:bg-zinc-700 group"
+                class="absolute right-3 top-1/2 -translate-y-1/2 inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/90 backdrop-blur-md shadow-lg ring-1 ring-gray-200/50 transition-all duration-200 hover:bg-white hover:scale-110 hover:shadow-xl focus:outline-none dark:bg-zinc-800/90 dark:ring-zinc-600/50 dark:hover:bg-zinc-700 group cursor-pointer"
                 aria-label="Image suivante"
                 @click="nextPhoto"
                 v-if="photoCount > 1"
@@ -147,19 +147,19 @@
                   v-for="(p, i) in restaurant.pictures"
                   :key="i"
                   type="button"
-                  class="transition-all duration-200 focus:outline-none"
+                  class="transition-all duration-200 focus:outline-none cursor-pointer"
                   :class="i === currentIndex ? 'w-8 h-2' : 'w-2 h-2'"
                   @click="goTo(i)"
                   :aria-label="`Aller à l'image ${i + 1}`"
                 >
-                  <div
+                  <span
                     class="w-full h-full rounded-full transition-all duration-200"
                     :class="
                       i === currentIndex
                         ? 'bg-white shadow-lg ring-2 ring-white/30'
                         : 'bg-white/60 hover:bg-white/80 hover:scale-125'
                     "
-                  ></div>
+                  ></span>
                 </button>
               </div>
             </div>
@@ -256,12 +256,13 @@
               </div>
             </div>
 
-            <!-- CTA -->
+            <!-- Visit -->
             <button
               type="button"
-              class="w-full rounded-2xl bg-gradient-to-r from-gray-900 to-gray-700 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:from-white dark:to-zinc-200 dark:text-gray-900"
+              @click="openVisitModal"
+              class="w-full rounded-2xl bg-gradient-to-r from-gray-900 to-gray-700 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:from-white dark:to-zinc-200 dark:text-gray-900 cursor-pointer"
             >
-              Réserver une table
+              Enregistrer une visite
             </button>
           </div>
         </aside>
@@ -281,11 +282,11 @@
           </div>
         </div>
         <div v-else class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
-          <button
+          <div
             v-for="(picture, index) in restaurant.pictures"
             :key="index"
             type="button"
-            class="group relative overflow-hidden rounded-2xl ring-1 ring-gray-200 transition hover:shadow-md dark:ring-zinc-700"
+            class="group relative overflow-hidden rounded-2xl ring-1 ring-gray-200 transition hover:shadow-md dark:ring-zinc-700 cursor-pointer"
             @click="goTo(index)"
             :aria-label="`Voir l'image ${index + 1}`"
           >
@@ -303,7 +304,7 @@
               v-if="index === currentIndex"
               class="pointer-events-none absolute inset-0 ring-2 ring-rose-400/70 rounded-2xl"
             ></span>
-          </button>
+          </div>
         </div>
       </section>
 
@@ -370,15 +371,12 @@
         </div>
       </section>
     </div>
+    <visit-modal :isOpen="isVisitModalOpen" @close="closeVisitModal" @submit="handleVisitSubmit" />
   </div>
 </template>
 
 <script>
 import restaurant from './restaurant.js'
-//Visual studio souligne "home" en rouge mais le code fonctionne
+
 export default restaurant
 </script>
-
-<style>
-/* nothing needed */
-</style>
