@@ -261,15 +261,9 @@ export default {
         const restaurantId = this.$route.params.id
 
         await visitsService.createVisit(userId, restaurantId, visitData)
-
-        // Close modal and show success feedback
         this.closeVisitModal()
-
-        alert('Visite enregistrée avec succès!')
       } catch (error) {
         console.error('Error creating visit:', error)
-
-        alert("Erreur lors de l'enregistrement de la visite")
       }
     },
   },

@@ -388,7 +388,12 @@
         </div>
       </section>
     </div>
-    <visit-modal :isOpen="isVisitModalOpen" @close="closeVisitModal" @submit="handleVisitSubmit" />
+    <visit-modal
+      :isOpen="isVisitModalOpen"
+      :restaurantId="$route.params.id"
+      @close="closeVisitModal"
+      @submit="handleVisitSubmit"
+    />
   </div>
 </template>
 
