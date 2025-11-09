@@ -46,6 +46,7 @@
               ></div>
             </div>
           </div>
+
           <div v-else>
             <div v-if="user.visits && user.visits.length > 0">
               <ul class="space-y-4">
@@ -85,7 +86,108 @@
           </div>
         </div>
       </section>
+
+      <!--Liste de favoris-->
+      <section
+        class="mt-10 rounded-3xl border border-gray-200 bg-white p-8 shadow-sm dark:border-zinc-700 dark:bg-zinc-900"
+      >
+        <div class="flex items-center justify-between gap-4 mb-4">
+          <h2 class="text-2xl font-bold text-gray-900 dark:text-white">Listes de favoris</h2>
+
+          <div class="flex items-center gap-2">
+            <input
+              v-model="newListName"
+              type="text"
+              placeholder="Nouvelle liste"
+              class="px-3 py-1 text-sm rounded-xl border border-gray-300 dark:bg-zinc-800 dark:text-white dark:border-zinc-600"
+              @keyup.enter="createList"
+            />
+            <button
+              @click="createList"
+              class="px-3 py-1 text-xs rounded-xl bg-gray-900 text-white hover:bg-gray-700 dark:bg-white dark:text-gray-900 dark:hover:bg-zinc-200"
+            >
+              Ajouter
+            </button>
+          </div>
+        </div>
+
+        <div v-if="loading">
+          <div class="space-y-3">
+            <div
+              v-for="n in 2"
+              :key="n"
+              class="h-16 rounded-xl border border-gray-200 bg-white p-4 shadow-sm animate-pulse dark:border-zinc-700 dark:bg-zinc-800"
+            ></div>
+          </div>
+        </div>
+
+        <div v-else>
+          <div
+            v-for="list in favoriteLists"
+            :key="list.id"
+            class="mb-4 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-zinc-700 dark:bg-zinc-900"
+          >
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2">
+                <span
+                  v-if="editingListId !== list.id"
+                  class="text-lg font-semibold text-gray-900 dark:text-white cursor-pointer"
+                  @click="startRenameList(list)"
+                >
+                  {{ list.name }}
+                </span>
+                <input
+                  v-else
+                  v-model="editingListName"
+                  class="px-2 py-1 text-sm rounded-xl border border-gray-300 dark:bg-zinc-800 dark:text-white dark:border-zinc-600"
+                  @keyup.enter="saveRenameList(list)"
+                  @blur="saveRenameList(list)"
+                  autofocus
+                />
+              </div>
+
+              <div class="flex items-center gap-2">
+                <button
+                  @click="deleteList(list)"
+                  class="text-[10px] px-2 py-1 rounded-lg border border-red-500 text-red-500 hover:bg-red-500 hover:text-white transition"
+                >
+                  Supprimer
+                </button>
+
+                <ExpandButton :isExpanded="expandedLists[list.id]" @click="toggleList(list.id)" />
+              </div>
+            </div>
+
+            <div v-if="expandedLists[list.id]" class="mt-3">
+              <div v-if="list.restaurants && list.restaurants.length">
+                <ul class="space-y-2">
+                  <li
+                    v-for="restaurant in list.restaurants"
+                    :key="restaurant.id"
+                    class="flex items-center justify-between px-3 py-2 rounded-xl border border-gray-200 bg-white hover:bg-gray-100/60 hover:shadow-sm transition dark:border-zinc-700 dark:bg-zinc-800 dark:hover:bg-zinc-700/60 cursor-pointer"
+                    @click="goToRestaurant(restaurant.id)"
+                  >
+                    <span class="text-sm font-medium text-gray-900 dark:text-white">
+                      {{ restaurant.name }}
+                    </span>
+                    <button
+                      @click.stop="removeFavorite(list, restaurant.id)"
+                      class="text-[10px] px-2 py-1 rounded-lg border border-red-500 text-red-500 hover:bg-red-500 hover:text-white transition"
+                    >
+                      Retirer
+                    </button>
+                  </li>
+                </ul>
+              </div>
+              <div v-else class="text-xs text-gray-500 dark:text-zinc-400 mt-1">
+                Aucun restaurant dans cette liste.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
+
     <visit-modal
       :is-open="isVisitModalOpen"
       :visit="selectedVisit"

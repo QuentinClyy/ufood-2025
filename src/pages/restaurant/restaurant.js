@@ -15,9 +15,10 @@ import VisitModal from '@/components/modals/visit-modal/visit-modal.vue'
 import FavoritesService from '@/services/favorites.service.js'
 
 const googleMapsApiKey = import.meta.env.VITE_APP_GOOGLE_MAPS_API_KEY
+
 const restaurantService = new RestaurantService()
 const visitsService = new VisitsService()
-const favoriteService = new FavoritesService()
+const favoritesService = new FavoritesService()
 
 export default {
   name: 'Restaurant',
@@ -34,12 +35,15 @@ export default {
     PriceIcon,
     VisitModal,
   },
+
   data() {
     return {
       currentIndex: 0,
       showDirections: false,
+      userId: favoritesService.getCurrentUserId(),
       isFavorite: false,
-      favoriteListId: '',
+      favoriteLists: [],
+      selectedListId: '',
       isVisitModalOpen: false,
       userLocation: {
         latitude: null,
@@ -48,26 +52,32 @@ export default {
       restaurant: {},
     }
   },
+
   watch: {
     '$route.params.id': {
-      handler() {
-        this.fetchRestaurant()
+      async handler() {
+        await this.fetchRestaurant()
+        await this.initializeFavorite()
       },
       immediate: false,
     },
   },
+
   computed: {
     loading() {
       return Object.keys(this.restaurant).length === 0
     },
+
     telHref() {
       return `tel:${this.restaurant.tel.replace(/[^0-9+]/g, '') || null}`
     },
+
     mapHref() {
       const dirUrl = `https://www.google.com/maps/dir/${this.userLocation.latitude},${this.userLocation.longitude}/${encodeURIComponent(this.restaurant.address)}/`
       const locUrl = `https://www.google.com/maps/place/${encodeURIComponent(this.restaurant.address)}/`
       return !this.userLocation.latitude || !this.userLocation.longitude ? locUrl : dirUrl
     },
+
     embedMapHref() {
       const baseUrl = 'https://www.google.com/maps/embed/v1/'
       const destination = encodeURIComponent(this.restaurant.address)
@@ -78,24 +88,29 @@ export default {
         ? dirUrl
         : locUrl
     },
+
     currentPhoto() {
       const arr = this.loading ? [] : this.restaurant.pictures
       if (!arr.length) return ''
       return arr[this.currentIndex % arr.length]
     },
+
     photoCount() {
       return this.loading ? 0 : this.restaurant.pictures.length
     },
   },
+
   methods: {
-    init() {
+    translateDay,
+
+    async init() {
       window.addEventListener('keydown', this.onKey)
       this.initUserLocation()
 
-      this.fetchRestaurant()
-      this.initializeFavorite()
+      await this.fetchRestaurant()
+      await this.loadFavoriteLists()
     },
-    translateDay,
+
     async fetchRestaurant() {
       const id = this.$route.params.id
 
@@ -104,26 +119,119 @@ export default {
         this.restaurant = data
       }
     },
+
+    async loadFavoriteLists() {
+      try {
+        const { lists } = await favoritesService.getAllLists()
+        this.favoriteLists = lists || []
+
+        if (!this.favoriteLists.length) {
+          this.selectedListId = ''
+          this.isFavorite = false
+          return
+        }
+
+        let containingList = null
+        if (this.restaurant && this.restaurant.id) {
+          containingList = this.favoriteLists.find(
+            (list) =>
+              Array.isArray(list.restaurants) &&
+              list.restaurants.some((r) => r.id === this.restaurant.id),
+          )
+        }
+
+        if (containingList) {
+          this.selectedListId = containingList.id
+        } else if (!this.selectedListId) {
+          // sinon, on choisit la première liste comme défaut
+          this.selectedListId = this.favoriteLists[0].id
+        }
+
+        this.updateIsFavorite()
+      } catch (e) {
+        console.error('Error loading favorite lists:', e)
+        this.favoriteLists = []
+        this.selectedListId = ''
+        this.isFavorite = false
+      }
+    },
+
+    updateIsFavorite() {
+      if (!this.restaurant?.id || !this.selectedListId || !this.favoriteLists.length) {
+        this.isFavorite = false
+        return
+      }
+
+      const list = this.favoriteLists.find((l) => l.id === this.selectedListId)
+      if (!list) {
+        this.isFavorite = false
+        return
+      }
+
+      this.isFavorite = list.restaurants.some((r) => r.id === this.restaurant.id)
+    },
+
+    async handleFavorite() {
+      if (!this.restaurant?.id) {
+        console.error('No restaurant id for favorite toggle')
+        return
+      }
+
+      if (!this.selectedListId && this.favoriteLists.length > 0) {
+        this.selectedListId = this.favoriteLists[0].id
+      }
+
+      if (!this.selectedListId) {
+        console.warn('No favorite list selected, cannot toggle')
+        return
+      }
+
+      const currentList =
+        this.favoriteLists.find((l) => l.id === this.selectedListId) || this.favoriteLists[0]
+
+      const alreadyIn =
+        currentList && currentList.restaurants.some((r) => r.id === this.restaurant.id)
+
+      if (alreadyIn) {
+        const updatedList = await favoritesService.removeRestaurantFromList(
+          currentList.id,
+          this.restaurant.id,
+        )
+
+        this.favoriteLists = this.favoriteLists.map((l) =>
+          l.id === currentList.id ? updatedList : l,
+        )
+      } else {
+        const updatedList = await favoritesService.addRestaurantToList(currentList.id, {
+          id: this.restaurant.id,
+          name: this.restaurant.name,
+          slug: this.restaurant.slug,
+        })
+
+        this.favoriteLists = this.favoriteLists.map((l) =>
+          l.id === currentList.id ? updatedList : l,
+        )
+      }
+
+      this.updateIsFavorite()
+    },
+
     toggleDirections() {
       this.showDirections = !this.showDirections
     },
+
     parseOpeningHours(hours) {
       const [open, close] = hours.split('-')
       return `${open} - ${close}`
     },
+
     initUserLocation() {
       navigator.geolocation.getCurrentPosition((position) => {
         this.userLocation.latitude = position.coords.latitude
         this.userLocation.longitude = position.coords.longitude
       })
     },
-    async initializeFavorite() {
-      const favoriteList = await favoriteService.getFavoriteList('63952a1a5dd5773ca2691539')
-      this.favoriteListId = favoriteList.id
 
-      if (favoriteList.restaurants.some((restaurant) => restaurant.id === this.restaurant.id))
-        this.isFavorite = true
-    },
     nextPhoto() {
       if (!this.photoCount) return
       this.currentIndex = (this.currentIndex + 1) % this.photoCount
@@ -145,15 +253,7 @@ export default {
     closeVisitModal() {
       this.isVisitModalOpen = false
     },
-    async handleFavorite() {
-      this.isFavorite = !this.isFavorite
-      this.isFavorite
-        ? await favoriteService.addRestaurantToFavorites(this.favoriteListId, this.restaurant.id)
-        : await favoriteService.deleteRestaurantFromFavorites(
-            this.favoriteListId,
-            this.restaurant.id,
-          )
-    },
+
     async handleVisitSubmit(visitData) {
       try {
         // TODO: Replace with actual user ID from auth service
@@ -173,9 +273,11 @@ export default {
       }
     },
   },
-  mounted() {
-    this.init()
+
+  async mounted() {
+    await this.init()
   },
+
   beforeUnmount() {
     window.removeEventListener('keydown', this.onKey)
   },

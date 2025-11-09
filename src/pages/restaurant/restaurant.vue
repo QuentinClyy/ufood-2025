@@ -60,7 +60,24 @@
               </div>
 
               <!-- Quick actions -->
-              <div class="flex gap-3">
+              <div class="flex flex-col items-end gap-2">
+                <select
+                  v-if="favoriteLists && favoriteLists.length"
+                  v-model="selectedListId"
+                  @change="updateIsFavorite"
+                  class="px-2 py-1 text-xs rounded-xl border border-gray-300 bg-white/90 shadow-sm dark:bg-zinc-800 dark:text-white dark:border-zinc-600"
+                >
+                  <option v-for="list in favoriteLists" :key="list.id" :value="list.id">
+                    {{ list.name }}
+                  </option>
+                </select>
+                <div
+                  v-else
+                  class="px-2 py-1 text-[10px] rounded-xl border border-dashed border-gray-300 text-gray-500 dark:border-zinc-600 dark:text-zinc-400"
+                >
+                  Aucune liste encore. Créez-en une dans votre profil.
+                </div>
+
                 <favorite-button :isFavorite="isFavorite" @click="handleFavorite()" />
                 <!--
                 <a
