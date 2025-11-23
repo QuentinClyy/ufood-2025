@@ -1,11 +1,11 @@
 import Rating from '@/components/filters/rating.vue'
-import CloseIcon from '@/assets/icons/close.vue'
-import RightArrowIcon from '@/assets/icons/right-arrow.vue'
+import CloseIconIcon from '@/assets/icons/close.icon.vue'
+import RightArrowIconIcon from '@/assets/icons/right-arrow.icon.vue'
 import rating from '@/components/filters/rating.vue'
 
 export default {
   name: 'VisitModal',
-  components: { RightArrowIcon, CloseIcon, Rating },
+  components: { RightArrowIcon: RightArrowIconIcon, CloseIcon: CloseIconIcon, Rating },
   props: {
     isOpen: {
       type: Boolean,

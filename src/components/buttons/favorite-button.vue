@@ -11,11 +11,11 @@
   </button>
 </template>
 <script>
-import HeartIcon from '@/assets/icons/heart.vue'
+import HeartIconIcon from '@/assets/icons/heart.icon.vue'
 
 export default {
   name: 'favorite-button',
-  components: { HeartIcon },
+  components: { HeartIcon: HeartIconIcon },
   props: {
     isFavorite: {
       type: Boolean,

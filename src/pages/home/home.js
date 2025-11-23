@@ -5,27 +5,41 @@ import { normalizeString } from '@/util/string.util.js'
 import Tag from '@/components/filters/tag.vue'
 import Rating from '@/components/filters/rating.vue'
 import FavoriteButton from '@/components/buttons/favorite-button.vue'
-import FilterIcon from '@/assets/icons/filter.vue'
-import CloseIcon from '@/assets/icons/close.vue'
+import FilterIconIcon from '@/assets/icons/filter.icon.vue'
+import CloseIconIcon from '@/assets/icons/close.icon.vue'
 import ToggleButton from '@/components/buttons/toggle-button.vue'
 import VisitsService from '@/services/visits.service.js'
 import VisitModal from '@/components/modals/visit-modal/visit-modal.vue'
 import FavoritesService from '@/services/favorites.service.js'
+import UserService from '@/services/user.service.js'
+import DirectionIconIcon from '@/assets/icons/direction.icon.vue'
+import PinIconIcon from '@/assets/icons/pin.icon.vue'
+import Grid from '@/assets/icons/grid.icon.vue'
+import MapIconIcon from '@/assets/icons/map.icon.vue'
+import Map from '@/components/map/map.vue'
 
 const restaurantService = new RestaurantService()
 const optionsService = new OptionService()
 const visitsService = new VisitsService()
 const favoriteService = new FavoritesService()
+// temp
+const userService = new UserService()
+const userId = '69098b9b4dbbc5ce277f6004'
 
 export default {
   name: 'Home',
   components: {
+    RestaurantMap: Map,
+    MapIcon: MapIconIcon,
+    GridIcon: Grid,
+    PinIcon: PinIconIcon,
+    DirectionIcon: DirectionIconIcon,
     ToggleButton,
     FavoriteButton,
     Rating,
     Tag,
-    FilterIcon,
-    CloseIcon,
+    FilterIcon: FilterIconIcon,
+    CloseIcon: CloseIconIcon,
     VisitModal,
   },
   data() {
@@ -45,8 +59,14 @@ export default {
       perPage: 21,
       isVisitModalOpen: false,
       selectedRestaurantForVisit: null,
-      favoriteList: [],
+      favoriteList: null,
+      showMap: false,
     }
+  },
+  watch: {
+    async user() {
+      await this.initializeFavorites()
+    },
   },
   mounted() {
     this.init()
@@ -64,7 +84,7 @@ export default {
       return Math.ceil(this.restaurantsQty / this.perPage)
     },
     restaurantsQty() {
-      return this.filtered ? this.restaurantsList.length : this.restaurants.length
+      return this.filtered ? this.restaurantsListPaginated.length : this.restaurants.length
     },
     filtered() {
       return (
@@ -151,7 +171,12 @@ export default {
         })
       }
 
-      return filtered.slice((this.currentPage - 1) * this.perPage, this.currentPage * this.perPage)
+      return filtered
+    },
+    restaurantsListPaginated() {
+      let paginated = this.restaurantsList
+
+      return paginated.slice((this.currentPage - 1) * this.perPage, this.currentPage * this.perPage)
     },
   },
   methods: {
@@ -173,7 +198,11 @@ export default {
       this.restaurants = data.items
     },
     async initializeFavorites() {
-      this.favoriteList = await favoriteService.getFavoriteList('63952a1a5dd5773ca2691539')
+      if (!this.user) {
+        this.favoriteList = null
+        return
+      }
+      this.favoriteList = await favoriteService.getFavoriteList(this.user.id)
 
       this.restaurants = this.restaurants.map((restaurant) => {
         return {
@@ -204,6 +233,8 @@ export default {
       this.selectedPriceRanges = []
       this.selectedGenres = []
       this.selectedRating = 0
+      this.filterOpenNow = false
+      this.filterFavorites = false
     },
     goToRestaurant(restaurantId) {
       router.push(`/restaurant/${restaurantId}`)
@@ -259,10 +290,7 @@ export default {
     },
     async handleVisitSubmit(visitData) {
       try {
-        // TODO: Replace with actual user ID from auth service
-        const userId = '69098b9b4dbbc5ce277f6004'
-
-        await visitsService.createVisit(userId, this.selectedRestaurantForVisit, visitData)
+        await visitsService.createVisit(this.user.id, this.selectedRestaurantForVisit, visitData)
 
         this.closeVisitModal()
 
@@ -272,6 +300,11 @@ export default {
 
         alert("Erreur lors de l'enregistrement de la visite")
       }
+    },
+    // Placeholder for fetching user data if needed
+    async fetchUser() {
+      if (this.user) this.user = null
+      else this.user = await userService.getUserById(userId)
     },
   },
 }

@@ -4,12 +4,12 @@ import Tag from '@/components/filters/tag.vue'
 import Rating from '@/components/filters/rating.vue'
 import FavoriteButton from '@/components/buttons/favorite-button.vue'
 import ToggleButton from '@/components/buttons/toggle-button.vue'
-import PinIcon from '@/assets/icons/pin.vue'
-import DirectionIcon from '@/assets/icons/direction.vue'
-import PhoneIcon from '@/assets/icons/phone.vue'
-import ClockIcon from '@/assets/icons/clock.vue'
-import BookIcon from '@/assets/icons/book.vue'
-import PriceIcon from '@/assets/icons/price.vue'
+import PinIconIcon from '@/assets/icons/pin.icon.vue'
+import DirectionIconIcon from '@/assets/icons/direction.icon.vue'
+import PhoneIconIcon from '@/assets/icons/phone.icon.vue'
+import ClockIconIcon from '@/assets/icons/clock.icon.vue'
+import BookIconIcon from '@/assets/icons/book.icon.vue'
+import PriceIconIcon from '@/assets/icons/price.icon.vue'
 import VisitsService from '@/services/visits.service.js'
 import VisitModal from '@/components/modals/visit-modal/visit-modal.vue'
 import FavoritesService from '@/services/favorites.service.js'
@@ -27,12 +27,12 @@ export default {
     Rating,
     Tag,
     ToggleButton,
-    PinIcon,
-    DirectionIcon,
-    PhoneIcon,
-    ClockIcon,
-    BookIcon,
-    PriceIcon,
+    PinIcon: PinIconIcon,
+    DirectionIcon: DirectionIconIcon,
+    PhoneIcon: PhoneIconIcon,
+    ClockIcon: ClockIconIcon,
+    BookIcon: BookIconIcon,
+    PriceIcon: PriceIconIcon,
     VisitModal,
   },
 
