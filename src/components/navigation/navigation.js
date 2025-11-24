@@ -76,10 +76,12 @@ export default {
     async login() {
       this.userId = '6923623cc97ee38ee758bb9f'
       this.user = await userService.getUserById(this.userId)
+      await this.fetchData()
     },
     async logout() {
       this.userId = null
       this.user = null
+      await this.fetchData()
     },
     async search(event) {
       if (this.shouldShowSearchResults) await this.fetchData()
