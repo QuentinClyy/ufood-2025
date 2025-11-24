@@ -114,13 +114,12 @@
             <p class="justify-start text-gray-700 dark:text-gray-300">
               {{ restaurantsQty }} résultats
             </p>
-            <!--Temp button-->
             <div v-if="!showMap" class="justify-end text-gray-700 dark:text-gray-300">
               <div class="relative flex items-center justify-between space-x-2">
                 <p>Trier par:</p>
                 <select
                   v-model="sortKey"
-                  class="px-5 py-1 rounded-xl border border-gray-400 bg-gray-100 dark:border-gray-700 dark:bg-gray-700 dark:text-white text-gray-900"
+                  class="px-5 py-1 rounded-xl appearance-none border border-gray-400 bg-gray-100 dark:border-gray-700 dark:bg-gray-700 dark:text-white text-gray-900"
                 >
                   <option
                     v-for="sortOption in sortOptions"
@@ -130,6 +129,9 @@
                     {{ sortOption.label }}
                   </option>
                 </select>
+                <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2">
+                  <ExpandIcon :is-expanded="false" />
+                </span>
               </div>
             </div>
           </div>

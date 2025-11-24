@@ -38,12 +38,12 @@
 </template>
 
 <script>
-import StarIconIcon from '@/assets/icons/star.icon.vue'
+import StarIcon from '@/assets/icons/star.icon.vue'
 
 export default {
   name: 'rating',
   components: {
-    StarIcon: StarIconIcon,
+    StarIcon,
   },
   props: {
     rating: {

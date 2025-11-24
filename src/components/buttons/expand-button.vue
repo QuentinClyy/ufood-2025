@@ -11,11 +11,11 @@
   </button>
 </template>
 <script>
-import ExpandIconIcon from '@/assets/icons/expand.icon.vue'
+import ExpandIcon from '@/assets/icons/expand.icon.vue'
 
 export default {
   name: 'expand-button',
-  components: { ExpandIcon: ExpandIconIcon },
+  components: { ExpandIcon },
   props: {
     isExpanded: {
       type: Boolean,

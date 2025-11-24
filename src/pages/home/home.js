@@ -5,19 +5,21 @@ import { normalizeString } from '@/util/string.util.js'
 import Tag from '@/components/filters/tag.vue'
 import Rating from '@/components/filters/rating.vue'
 import FavoriteButton from '@/components/buttons/favorite-button.vue'
-import FilterIconIcon from '@/assets/icons/filter.icon.vue'
-import CloseIconIcon from '@/assets/icons/close.icon.vue'
+import FilterIcon from '@/assets/icons/filter.icon.vue'
+import CloseIcon from '@/assets/icons/close.icon.vue'
 import ToggleButton from '@/components/buttons/toggle-button.vue'
 import VisitsService from '@/services/visits.service.js'
 import VisitModal from '@/components/modals/visit/visit.modal.vue'
 import FavoritesService from '@/services/favorites.service.js'
-import DirectionIconIcon from '@/assets/icons/direction.icon.vue'
-import PinIconIcon from '@/assets/icons/pin.icon.vue'
-import Grid from '@/assets/icons/grid.icon.vue'
-import MapIconIcon from '@/assets/icons/map.icon.vue'
+import DirectionIcon from '@/assets/icons/direction.icon.vue'
+import PinIcon from '@/assets/icons/pin.icon.vue'
+import GridIcon from '@/assets/icons/grid.icon.vue'
+import MapIcon from '@/assets/icons/map.icon.vue'
 import Map from '@/components/map/map.vue'
 import RestaurantCard from '@/components/cards/restaurant-card.vue'
 import AuthService from '@/services/auth.service.js'
+import ExpandIcon from '@/assets/icons/expand.icon.vue'
+import ExpandButton from '@/components/buttons/expand-button.vue'
 
 const restaurantService = new RestaurantService()
 const optionsService = new OptionService()
@@ -28,18 +30,20 @@ const authService = new AuthService()
 export default {
   name: 'Home',
   components: {
+    ExpandButton,
+    ExpandIcon,
     RestaurantCard,
     RestaurantMap: Map,
-    MapIcon: MapIconIcon,
-    GridIcon: Grid,
-    PinIcon: PinIconIcon,
-    DirectionIcon: DirectionIconIcon,
+    MapIcon,
+    GridIcon,
+    PinIcon,
+    DirectionIcon,
     ToggleButton,
     FavoriteButton,
     Rating,
     Tag,
-    FilterIcon: FilterIconIcon,
-    CloseIcon: CloseIconIcon,
+    FilterIcon,
+    CloseIcon,
     VisitModal,
   },
   data() {
