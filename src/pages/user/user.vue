@@ -11,8 +11,8 @@
             class="h-20 rounded-xl border border-gray-200 bg-white p-4 shadow-sm animate-pulse dark:border-zinc-700 dark:bg-zinc-800"
           ></div>
           <div v-else class="flex justify-between items-center gap-6">
-            <div class="flex-grow">
-              <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+            <div class="flex-grow min-w-0">
+              <h1 class="text-3xl font-bold text-gray-900 dark:text-white truncate">
                 {{ user.name }}
               </h1>
               <p class="mt-2 text-gray-600 dark:text-zinc-300">

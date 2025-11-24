@@ -6,7 +6,7 @@
       @click.self="closeModal"
     >
       <div
-        class="relative w-full max-w-md rounded-2xl border border-gray-200/70 bg-white shadow-xl dark:border-zinc-700/70 dark:bg-zinc-900"
+        class="relative w-full max-w-md max-h-[80vh] rounded-2xl border border-gray-200/70 bg-white shadow-xl dark:border-zinc-700/70 dark:bg-zinc-900"
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
@@ -27,7 +27,7 @@
             {{ title }}
           </h2>
 
-          <div class="space-y-4">
+          <div class="space-y-4 overflow-y-auto overflow-x-hidden max-h-[70vh]">
             <div v-if="users.length === 0" class="flex justify-center items-center">
               <span class="text-md text-gray-900 dark:text-white mb-2"> Aucun utilisateur </span>
             </div>
@@ -51,17 +51,6 @@
               </router-link>
             </div>
           </div>
-
-          <!--          &lt;!&ndash; Link to restaurant page &ndash;&gt;-->
-          <!--          <router-link-->
-          <!--            v-if="restaurantId || visit.restaurant_id"-->
-          <!--            :to="`/restaurant/${restaurantId || visit.restaurant_id}`"-->
-          <!--            class="inline-flex items-center gap-1.5 text-sm text-rose-600 hover:text-rose-700 dark:text-rose-400 dark:hover:text-rose-300 transition mb-6 group"-->
-          <!--            @click="closeModal"-->
-          <!--          >-->
-          <!--            <RightArrowIcon class="w-4 h-4 transition group-hover:translate-x-0.5" />-->
-          <!--            <span class="group-hover:underline">Voir la page du restaurant</span>-->
-          <!--          </router-link>-->
         </div>
       </div>
     </div>
