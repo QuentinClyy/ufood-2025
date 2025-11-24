@@ -105,9 +105,6 @@ export default class FavoritesService {
 
     list.name = newName?.trim() || list.name
     await this.updateFavoriteListById(list.id, list.name, list.owner, list.restaurants)
-    // this.updateListCache(list)
-
-    // TODO update in backend
 
     return data
   }
@@ -139,8 +136,6 @@ export default class FavoritesService {
       this.selectedFavoriteList.owner,
       this.selectedFavoriteList.restaurants,
     )
-    // this.updateListCache(this.selectedFavoriteList)
-    // TODO update in backend
   }
 
   async deleteRestaurantFromFavoriteList(restaurantId, listId = null) {
@@ -163,8 +158,6 @@ export default class FavoritesService {
       updatedList.owner,
       updatedList.restaurants,
     )
-    // this.updateListCache(updatedList)
-    // TODO update in backend
   }
 
   getFromCache() {

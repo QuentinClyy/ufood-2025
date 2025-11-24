@@ -15,6 +15,7 @@ export default {
       userId: null,
       user: null,
       restaurants: [],
+      users: [],
       hamburgerOpen: false,
       searchTerm: null,
       showSearchResults: false,
@@ -22,6 +23,7 @@ export default {
   },
   computed: {
     restaurantsList() {
+      console.log(this.users)
       let filtered = [...this.restaurants]
 
       if (this.searchTerm) {
@@ -57,11 +59,20 @@ export default {
       let data
 
       try {
-        data = await restaurantService.getRestaurants()
+        const restaurantData = await restaurantService.getRestaurants()
+        let userData = { items: [] }
+
+        if (this.user) userData = await userService.getUsers(this.searchTerm)
+
+        data = {
+          restaurants: restaurantData.items,
+          users: userData.items,
+        }
       } catch (err) {
         console.error(err)
       }
-      this.restaurants = data.items
+      this.restaurants = data.restaurants
+      this.users = data.users
     },
     async login() {
       this.userId = '6923623cc97ee38ee758bb9f'
@@ -71,7 +82,8 @@ export default {
       this.userId = null
       this.user = null
     },
-    search(event) {
+    async search(event) {
+      if (this.shouldShowSearchResults) await this.fetchData()
       this.searchTerm = event.target.value
       this.showSearchResults = true
     },
@@ -81,11 +93,11 @@ export default {
         this.showSearchResults = false
       }
     },
-    goTo(id) {
+    goTo(id, scope) {
       this.showSearchResults = false
       this.searchTerm = ''
 
-      router.push(`/restaurant/${id}`)
+      router.push(`/${scope}/${id}`)
     },
   },
 }

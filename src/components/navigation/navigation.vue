@@ -62,18 +62,52 @@
 
             <div
               v-if="shouldShowSearchResults"
-              class="absolute z-60 w-1/2 bg-white dark:bg-zinc-800 rounded-2xl shadow-lg mt-2 overflow-hidden"
+              class="absolute z-60 w-1/2 bg-white/90 dark:bg-zinc-800/90 rounded-2xl shadow-lg mt-2 overflow-hidden"
             >
-              <ul class="py-1">
-                <li
-                  v-for="item in restaurantsList.slice(0, 10)"
-                  :key="item.id"
-                  class="px-5 py-2 text-sm text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-zinc-700 cursor-pointer"
-                  @click="goTo(item.id)"
+              <div class="p-2">
+                <span class="px-2 text-lg font-semibold text-gray-900 dark:text-white">
+                  Restaurants
+                </span>
+                <ul class="py-1">
+                  <li
+                    v-for="item in restaurantsList.slice(0, 10)"
+                    :key="item.id"
+                    class="px-5 py-2 text-sm text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-zinc-700 cursor-pointer"
+                    @click="goTo(item.id, 'restaurant')"
+                  >
+                    {{ item.name }}, {{ item.address }}
+                  </li>
+                </ul>
+                <span
+                  v-if="restaurantsList.length === 0"
+                  class="ml-2 px-2 text-sm text-gray-900 dark:text-white"
                 >
-                  {{ item.name }}, {{ item.address }}
-                </li>
-              </ul>
+                  Aucun résultat
+                </span>
+              </div>
+              <div class="p-2">
+                <span class="px-2 text-lg font-semibold text-gray-900 dark:text-white">
+                  Utilisateurs
+                </span>
+                <ul class="py-1">
+                  <li
+                    v-for="item in users.slice(0, 10)"
+                    :key="item.id"
+                    class="px-5 py-2 text-sm text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-zinc-700 cursor-pointer"
+                    @click="goTo(item.id, 'user')"
+                  >
+                    {{ item.name }}
+                  </li>
+                </ul>
+                <span
+                  v-if="users.length === 0"
+                  class="ml-2 px-2 text-sm text-gray-900 dark:text-white"
+                >
+                  {{
+                    this.user ? 'Aucun résultat' : 'Connectez-vous pour rechercher des utilisateurs'
+                  }}
+                </span>
+              </div>
             </div>
           </div>
         </div>
@@ -115,18 +149,50 @@
 
             <div
               v-if="shouldShowSearchResults"
-              class="absolute z-60 w-full bg-white dark:bg-zinc-800 rounded-2xl shadow-lg mt-2 overflow-hidden"
+              class="absolute z-60 w-3/4 bg-white/90 dark:bg-zinc-800/90 rounded-2xl shadow-lg mt-2 overflow-hidden"
             >
-              <ul class="py-1">
-                <li
-                  v-for="item in restaurantsList.slice(0, 10)"
-                  :key="item.id"
-                  class="px-5 py-2 text-sm text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-zinc-700 cursor-pointer"
-                  @click="goTo(item.id)"
+              <div class="p-2">
+                <span class="px-2 text-lg font-semibold text-gray-900 dark:text-white">
+                  Restaurants
+                </span>
+                <ul class="py-1">
+                  <li
+                    v-for="item in restaurantsList.slice(0, 10)"
+                    :key="item.id"
+                    class="px-5 py-2 text-sm text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-zinc-700 cursor-pointer"
+                    @click="goTo(item.id, 'restaurant')"
+                  >
+                    {{ item.name }}, {{ item.address }}
+                  </li>
+                </ul>
+                <span
+                  v-if="restaurantsList.length === 0"
+                  class="ml-2 px-2 text-sm text-gray-900 dark:text-white"
                 >
-                  {{ item.name }}, {{ item.address }}
-                </li>
-              </ul>
+                  Aucun résultat
+                </span>
+              </div>
+              <div class="p-2">
+                <span class="px-2 text-lg font-semibold text-gray-900 dark:text-white">
+                  Utilisateurs
+                </span>
+                <ul class="py-1">
+                  <li
+                    v-for="item in users.slice(0, 10)"
+                    :key="item.id"
+                    class="px-5 py-2 text-sm text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-zinc-700 cursor-pointer"
+                    @click="goTo(item.id, 'user')"
+                  >
+                    {{ item.name }}
+                  </li>
+                </ul>
+                <span
+                  v-if="users.length === 0"
+                  class="ml-2 px-2 text-sm text-gray-900 dark:text-white"
+                >
+                  Aucun résultat
+                </span>
+              </div>
             </div>
           </div>
 

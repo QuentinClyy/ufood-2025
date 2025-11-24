@@ -21,4 +21,18 @@ export default class UserService {
 
     return await response.json()
   }
+
+  async getUsers(searchQuery = null) {
+    const response = await fetch(`${this.baseURL}/users?q=${searchQuery}`, {
+      headers: {
+        authorization: `${this.token}`,
+      },
+    })
+
+    if (!response.ok) {
+      throw new Error('Failed to fetch users', response.statusText)
+    }
+
+    return await response.json()
+  }
 }
