@@ -1,3 +1,5 @@
+import { authFetch } from '@/util/http.util.js'
+
 export default class FavoritesService {
   constructor() {
     this.baseURL = import.meta.env.VITE_APP_API_URL
@@ -10,7 +12,7 @@ export default class FavoritesService {
     if (!userEmail) return null
 
     if (!this.selectedFavoriteList) {
-      const cachedData = this.getFromCache()
+      const cachedData = this.getFromCache() || []
       const filteredOutByEmail = cachedData.filter((item) => item.owner.email === userEmail)
       this.selectedFavoriteList =
         filteredOutByEmail.length > 0
@@ -44,11 +46,7 @@ export default class FavoritesService {
 
     if (cachedData) return cachedData.find((list) => list.id === favoriteListId)
 
-    const response = await fetch(`${this.baseURL}/favorites/${favoriteListId}`, {
-      headers: {
-        authorization: `${this.token}`,
-      },
-    })
+    const response = await authFetch(`${this.baseURL}/favorites/${favoriteListId}`)
 
     const favoriteList = await response.json()
 
@@ -58,11 +56,10 @@ export default class FavoritesService {
   }
 
   async createFavoriteList(userEmail, favoriteListName, restaurantList = []) {
-    const response = await fetch(`${this.baseURL}/favorites`, {
+    const response = await authFetch(`${this.baseURL}/favorites`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        authorization: `${this.token}`,
       },
       body: JSON.stringify({
         name: favoriteListName,
@@ -115,11 +112,8 @@ export default class FavoritesService {
 
     localStorage.setItem(this.cacheKey, JSON.stringify(newData))
 
-    const response = await fetch(`${this.baseURL}/favorites/${favoriteListId}`, {
+    const response = await authFetch(`${this.baseURL}/favorites/${favoriteListId}`, {
       method: 'DELETE',
-      headers: {
-        authorization: `${this.token}`,
-      },
     })
 
     if (!response.ok) {

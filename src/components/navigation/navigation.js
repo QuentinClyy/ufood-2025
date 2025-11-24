@@ -1,15 +1,18 @@
 import UserService from '@/services/user.service.js'
 import RestaurantService from '@/services/restaurant.service.js'
+import AuthService from '@/services/auth.service.js'
 import { normalizeString } from '@/util/string.util.js'
 import { router } from '@/router/index.js'
 import UserIcon from '@/assets/icons/user.icon.vue'
+import AuthModal from '@/components/modals/auth-modal/auth-modal.vue'
 
 const userService = new UserService()
 const restaurantService = new RestaurantService()
+const authService = new AuthService()
 
 export default {
   name: 'Navigation',
-  components: { UserIcon },
+  components: { UserIcon, AuthModal },
   data() {
     return {
       userId: null,
@@ -19,6 +22,7 @@ export default {
       hamburgerOpen: false,
       searchTerm: null,
       showSearchResults: false,
+      isAuthModalOpen: false,
     }
   },
   computed: {
@@ -52,6 +56,11 @@ export default {
   },
   methods: {
     async init() {
+      this.user = authService.getCurrentUser()
+      if (this.user) {
+        this.userId = this.user.id
+        await authService.verifySession(this.userId)
+      }
       await this.fetchData()
     },
     async fetchData() {
@@ -73,12 +82,20 @@ export default {
       this.restaurants = data.restaurants
       this.users = data.users
     },
-    async login() {
-      this.userId = '6923623cc97ee38ee758bb9f'
-      this.user = await userService.getUserById(this.userId)
+    login() {
+      this.isAuthModalOpen = true
+    },
+    closeAuthModal() {
+      this.isAuthModalOpen = false
+    },
+    async handleLoginSuccess(user) {
+      this.user = user
+      this.userId = user.id
+      this.closeAuthModal()
       await this.fetchData()
     },
     async logout() {
+      authService.logout()
       this.userId = null
       this.user = null
       await this.fetchData()

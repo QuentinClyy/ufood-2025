@@ -1,3 +1,5 @@
+import { authFetch } from '@/util/http.util.js'
+
 export default class UserService {
   constructor() {
     this.baseURL = import.meta.env.VITE_APP_API_URL
@@ -9,11 +11,7 @@ export default class UserService {
   }
 
   async getUserById(userId) {
-    const response = await fetch(`${this.baseURL}/users/${userId}`, {
-      headers: {
-        authorization: `${this.token}`,
-      },
-    })
+    const response = await authFetch(`${this.baseURL}/users/${userId}`)
 
     if (!response.ok) {
       return null
@@ -23,11 +21,7 @@ export default class UserService {
   }
 
   async getUsers(searchQuery = null) {
-    const response = await fetch(`${this.baseURL}/users?q=${searchQuery}`, {
-      headers: {
-        authorization: `${this.token}`,
-      },
-    })
+    const response = await authFetch(`${this.baseURL}/users?q=${searchQuery}`)
 
     if (!response.ok) {
       throw new Error('Failed to fetch users', response.statusText)

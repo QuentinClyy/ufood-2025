@@ -1,3 +1,5 @@
+import { authFetch } from '@/util/http.util.js'
+
 export default class VisitsService {
   constructor() {
     this.baseURL = import.meta.env.VITE_APP_API_URL
@@ -9,21 +11,16 @@ export default class VisitsService {
   }
 
   async getVisits(userId) {
-    const response = await fetch(`${this.baseURL}/users/${userId}/restaurants/visits`, {
-      headers: {
-        authorization: `${this.token}`,
-      },
-    })
+    const response = await authFetch(`${this.baseURL}/users/${userId}/restaurants/visits`)
 
     return await response.json()
   }
 
   async createVisit(userId, restaurantId, visitData) {
-    const response = await fetch(`${this.baseURL}/users/${userId}/restaurants/visits`, {
+    const response = await authFetch(`${this.baseURL}/users/${userId}/restaurants/visits`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        authorization: `${this.token}`,
       },
       body: JSON.stringify({
         restaurant_id: restaurantId,

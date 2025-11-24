@@ -123,7 +123,12 @@
           </RouterLink>
 
           <button
-            class="hidden md:inline-flex items-center gap-2 rounded-xl border border-gray-300/80 dark:border-zinc-700 px-3 py-1.5 text-sm font-medium hover:bg-gray-100/50 dark:hover:bg-zinc-800 focus:outline-none focus-visible:ring focus-visible:ring-indigo-500 text-gray-900 dark:text-zinc-100 cursor-pointer"
+            class="hidden md:inline-flex items-center gap-2 rounded-xl border border-gray-300/80 dark:border-zinc-700 px-3 py-1.5 text-sm font-medium focus:outline-none focus-visible:ring focus-visible:ring-indigo-500 text-gray-900 dark:text-zinc-100 cursor-pointer"
+            :class="
+              user
+                ? 'hover:bg-red-50 hover:text-red-600 hover:border-red-200 dark:hover:bg-red-900/20 dark:hover:text-red-400 dark:hover:border-red-800'
+                : 'hover:bg-gray-100/50 dark:hover:bg-zinc-800'
+            "
             @click="this.user ? logout() : login()"
           >
             {{ user ? 'Se déconnecter' : 'Se connecter' }}
@@ -198,7 +203,12 @@
 
           <div class="flex justify-between">
             <button
-              class="inline-flex gap-2 rounded-xl border border-gray-300/80 dark:border-zinc-700 px-3 py-1.5 text-sm font-medium hover:bg-gray-100/50 dark:hover:bg-zinc-800 focus:outline-none focus-visible:ring focus-visible:ring-indigo-500 text-gray-900 dark:text-zinc-100 cursor-pointer"
+              class="inline-flex gap-2 rounded-xl border border-gray-300/80 dark:border-zinc-700 px-3 py-1.5 text-sm font-medium focus:outline-none focus-visible:ring focus-visible:ring-indigo-500 text-gray-900 dark:text-zinc-100 cursor-pointer"
+              :class="
+                user
+                  ? 'hover:bg-red-50 hover:text-red-600 hover:border-red-200 dark:hover:bg-red-900/20 dark:hover:text-red-400 dark:hover:border-red-800'
+                  : 'hover:bg-gray-100/50 dark:hover:bg-zinc-800'
+              "
               @click="this.user ? logout() : login()"
             >
               {{ user ? 'Se déconnecter' : 'Se connecter' }}
@@ -207,6 +217,11 @@
         </div>
       </div>
     </nav>
+    <auth-modal
+      :isOpen="isAuthModalOpen"
+      @close="closeAuthModal"
+      @login-success="handleLoginSuccess"
+    />
   </header>
 </template>
 
