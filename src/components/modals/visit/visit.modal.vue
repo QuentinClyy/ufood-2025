@@ -128,7 +128,7 @@
 </template>
 
 <script>
-import visitModal from '@/components/modals/visit-modal/visit-modal.js'
+import visitModal from '@/components/modals/visit/visit.modal.js'
 export default visitModal
 </script>
 

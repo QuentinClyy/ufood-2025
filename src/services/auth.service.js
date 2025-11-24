@@ -8,5 +8,10 @@ export default class AuthService {
     this.token = token
   }
 
-  getUser() {}
+  async getCurrentUser() {
+    return {
+      id: '6923623cc97ee38ee758bb9f',
+      email: 'ಠ_ಠ@gmail.com',
+    }
+  }
 }

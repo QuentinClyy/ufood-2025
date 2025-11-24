@@ -41,16 +41,11 @@
                       : ''
                   "
                 >
-                  {{ restaurant.name }}
+                  {{ loading ? '' : restaurant.name }}
                 </h1>
 
                 <div class="mt-3 flex items-center gap-3 text-sm">
-                  <rating :rating="restaurant.rating" :loading="loading" />
-                  <!--
-                  <span class="text-gray-500 dark:text-zinc-400">
-                    ({{ restaurant.reviewCount }} avis)
-                  </span>
-                  -->
+                  <rating :rating="loading ? 0 : restaurant.rating" :loading="loading" />
                   <tag
                     :loading="loading"
                     :text="`$`.repeat(restaurant.price_range)"
@@ -60,31 +55,11 @@
               </div>
 
               <!-- Quick actions -->
-              <div class="flex flex-col items-end gap-2">
-                <select
-                  v-if="favoriteLists && favoriteLists.length"
-                  v-model="selectedListId"
-                  @change="updateIsFavorite"
-                  class="px-2 py-1 text-xs rounded-xl border border-gray-300 bg-white/90 shadow-sm dark:bg-zinc-800 dark:text-white dark:border-zinc-600"
-                >
-                  <option v-for="list in favoriteLists" :key="list.id" :value="list.id">
-                    {{ list.name }}
-                  </option>
-                </select>
-                <div
-                  v-else
-                  class="px-2 py-1 text-[10px] rounded-xl border border-dashed border-gray-300 text-gray-500 dark:border-zinc-600 dark:text-zinc-400"
-                >
-                  Aucune liste encore. Créez-en une dans votre profil.
+              <div v-if="user" class="flex flex-col items-end gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="text-sm text-gray-900 dark:text-white">{{ selectedListName }}</span>
+                  <favorite-button :isFavorite="isFavorite" @click="handleFavorite()" />
                 </div>
-
-                <favorite-button :isFavorite="isFavorite" @click="handleFavorite()" />
-                <!--
-                <a
-                  :href="telHref"
-                  class="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-800 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
-                  >📞 Appeler</a
-                  -->
               </div>
             </div>
 
@@ -275,6 +250,7 @@
 
             <!-- Visit -->
             <button
+              v-if="user"
               type="button"
               @click="openVisitModal"
               class="w-full rounded-2xl bg-gradient-to-r from-gray-900 to-gray-700 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:from-white dark:to-zinc-200 dark:text-gray-900 cursor-pointer"
@@ -326,7 +302,7 @@
       </section>
 
       <!-- Map section -->
-      <section class="mt-10">
+      <section class="mt-10" v-if="!loading">
         <div class="flex items-center justify-between mb-6">
           <h2 class="text-2xl font-bold text-gray-900 dark:text-white">Localisation</h2>
           <div class="flex items-center gap-3">

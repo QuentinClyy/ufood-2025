@@ -11,14 +11,16 @@ import ClockIconIcon from '@/assets/icons/clock.icon.vue'
 import BookIconIcon from '@/assets/icons/book.icon.vue'
 import PriceIconIcon from '@/assets/icons/price.icon.vue'
 import VisitsService from '@/services/visits.service.js'
-import VisitModal from '@/components/modals/visit-modal/visit-modal.vue'
+import VisitModal from '@/components/modals/visit/visit.modal.vue'
 import FavoritesService from '@/services/favorites.service.js'
+import AuthService from '@/services/auth.service.js'
 
 const googleMapsApiKey = import.meta.env.VITE_APP_GOOGLE_MAPS_API_KEY
 
 const restaurantService = new RestaurantService()
 const visitsService = new VisitsService()
 const favoritesService = new FavoritesService()
+const authService = new AuthService()
 
 export default {
   name: 'Restaurant',
@@ -38,12 +40,13 @@ export default {
 
   data() {
     return {
+      user: null,
       currentIndex: 0,
       showDirections: false,
-      userId: favoritesService.getCurrentUserId(),
+      loading: true,
       isFavorite: false,
       favoriteLists: [],
-      selectedListId: '',
+      selectedListName: null,
       isVisitModalOpen: false,
       userLocation: {
         latitude: null,
@@ -56,18 +59,13 @@ export default {
   watch: {
     '$route.params.id': {
       async handler() {
-        await this.fetchRestaurant()
-        await this.initializeFavorite()
+        await this.init()
       },
       immediate: false,
     },
   },
 
   computed: {
-    loading() {
-      return Object.keys(this.restaurant).length === 0
-    },
-
     telHref() {
       return `tel:${this.restaurant.tel.replace(/[^0-9+]/g, '') || null}`
     },
@@ -104,11 +102,12 @@ export default {
     translateDay,
 
     async init() {
-      window.addEventListener('keydown', this.onKey)
+      this.loading = true
       this.initUserLocation()
+      this.user = await authService.getCurrentUser()
 
       await this.fetchRestaurant()
-      await this.loadFavoriteLists()
+      this.loading = false
     },
 
     async fetchRestaurant() {
@@ -117,107 +116,16 @@ export default {
       const data = await restaurantService.getRestaurantById(id)
       if (data) {
         this.restaurant = data
+        this.isFavorite = favoritesService.isInCurrentFavoriteList(id)
+        this.selectedListName = favoritesService.getCurrentFavoriteListName()
       }
-    },
-
-    async loadFavoriteLists() {
-      try {
-        const { lists } = await favoritesService.getAllLists()
-        this.favoriteLists = lists || []
-
-        if (!this.favoriteLists.length) {
-          this.selectedListId = ''
-          this.isFavorite = false
-          return
-        }
-
-        let containingList = null
-        if (this.restaurant && this.restaurant.id) {
-          containingList = this.favoriteLists.find(
-            (list) =>
-              Array.isArray(list.restaurants) &&
-              list.restaurants.some((r) => r.id === this.restaurant.id),
-          )
-        }
-
-        if (containingList) {
-          this.selectedListId = containingList.id
-        } else if (!this.selectedListId) {
-          // sinon, on choisit la première liste comme défaut
-          this.selectedListId = this.favoriteLists[0].id
-        }
-
-        this.updateIsFavorite()
-      } catch (e) {
-        console.error('Error loading favorite lists:', e)
-        this.favoriteLists = []
-        this.selectedListId = ''
-        this.isFavorite = false
-      }
-    },
-
-    updateIsFavorite() {
-      if (!this.restaurant?.id || !this.selectedListId || !this.favoriteLists.length) {
-        this.isFavorite = false
-        return
-      }
-
-      const list = this.favoriteLists.find((l) => l.id === this.selectedListId)
-      if (!list) {
-        this.isFavorite = false
-        return
-      }
-
-      this.isFavorite = list.restaurants.some((r) => r.id === this.restaurant.id)
     },
 
     async handleFavorite() {
-      if (!this.restaurant?.id) {
-        console.error('No restaurant id for favorite toggle')
-        return
-      }
-
-      if (!this.selectedListId && this.favoriteLists.length > 0) {
-        this.selectedListId = this.favoriteLists[0].id
-      }
-
-      if (!this.selectedListId) {
-        console.warn('No favorite list selected, cannot toggle')
-        return
-      }
-
-      const currentList =
-        this.favoriteLists.find((l) => l.id === this.selectedListId) || this.favoriteLists[0]
-
-      const alreadyIn =
-        currentList && currentList.restaurants.some((r) => r.id === this.restaurant.id)
-
-      if (alreadyIn) {
-        const updatedList = await favoritesService.removeRestaurantFromList(
-          currentList.id,
-          this.restaurant.id,
-        )
-
-        this.favoriteLists = this.favoriteLists.map((l) =>
-          l.id === currentList.id ? updatedList : l,
-        )
-      } else {
-        const updatedList = await favoritesService.addRestaurantToList(currentList.id, {
-          id: this.restaurant.id,
-          name: this.restaurant.name,
-          slug: this.restaurant.slug,
-        })
-
-        this.favoriteLists = this.favoriteLists.map((l) =>
-          l.id === currentList.id ? updatedList : l,
-        )
-      }
-
-      this.updateIsFavorite()
-    },
-
-    toggleDirections() {
-      this.showDirections = !this.showDirections
+      this.isFavorite = !this.isFavorite
+      this.isFavorite
+        ? await favoritesService.addRestaurantToFavoriteList(this.restaurant.id)
+        : await favoritesService.deleteRestaurantFromFavoriteList(this.restaurant.id)
     },
 
     parseOpeningHours(hours) {
@@ -256,11 +164,9 @@ export default {
 
     async handleVisitSubmit(visitData) {
       try {
-        // TODO: Replace with actual user ID from auth service
-        const userId = '69098b9b4dbbc5ce277f6004'
         const restaurantId = this.$route.params.id
 
-        await visitsService.createVisit(userId, restaurantId, visitData)
+        await visitsService.createVisit(this.user.id, restaurantId, visitData)
         this.closeVisitModal()
       } catch (error) {
         console.error('Error creating visit:', error)
@@ -269,6 +175,7 @@ export default {
   },
 
   async mounted() {
+    window.addEventListener('keydown', this.onKey)
     await this.init()
   },
 

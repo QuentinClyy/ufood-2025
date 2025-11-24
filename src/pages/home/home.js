@@ -9,26 +9,26 @@ import FilterIconIcon from '@/assets/icons/filter.icon.vue'
 import CloseIconIcon from '@/assets/icons/close.icon.vue'
 import ToggleButton from '@/components/buttons/toggle-button.vue'
 import VisitsService from '@/services/visits.service.js'
-import VisitModal from '@/components/modals/visit-modal/visit-modal.vue'
+import VisitModal from '@/components/modals/visit/visit.modal.vue'
 import FavoritesService from '@/services/favorites.service.js'
-import UserService from '@/services/user.service.js'
 import DirectionIconIcon from '@/assets/icons/direction.icon.vue'
 import PinIconIcon from '@/assets/icons/pin.icon.vue'
 import Grid from '@/assets/icons/grid.icon.vue'
 import MapIconIcon from '@/assets/icons/map.icon.vue'
 import Map from '@/components/map/map.vue'
+import RestaurantCard from '@/components/cards/restaurant-card.vue'
+import AuthService from '@/services/auth.service.js'
 
 const restaurantService = new RestaurantService()
 const optionsService = new OptionService()
 const visitsService = new VisitsService()
 const favoriteService = new FavoritesService()
-// temp
-const userService = new UserService()
-const userId = '69098b9b4dbbc5ce277f6004'
+const authService = new AuthService()
 
 export default {
   name: 'Home',
   components: {
+    RestaurantCard,
     RestaurantMap: Map,
     MapIcon: MapIconIcon,
     GridIcon: Grid,
@@ -174,18 +174,21 @@ export default {
       return filtered
     },
     restaurantsListPaginated() {
+      if (this.loading) return this.perPage
+
       let paginated = this.restaurantsList
 
       return paginated.slice((this.currentPage - 1) * this.perPage, this.currentPage * this.perPage)
     },
   },
   methods: {
-    init() {
+    async init() {
       this.sortOptions = optionsService.getSortOptions()
       this.sortKey = this.sortOptions[0]
 
-      this.fetchRestaurants()
-      this.initializeFavorites()
+      await this.fetchRestaurants()
+      this.user = await authService.getCurrentUser()
+      await this.initializeFavorites()
     },
     async fetchRestaurants() {
       let data
@@ -202,7 +205,8 @@ export default {
         this.favoriteList = null
         return
       }
-      this.favoriteList = await favoriteService.getFavoriteList(this.user.id)
+      this.favoriteList = await favoriteService.getOrCreateCurrentFavoriteList(this.user.email)
+      if (!this.favoriteList) return
 
       this.restaurants = this.restaurants.map((restaurant) => {
         return {
@@ -242,21 +246,17 @@ export default {
     async handleFavorite(restaurantId) {
       if (!restaurantId) return
 
+      this.favoriteList = favoriteService.getOrCreateCurrentFavoriteList(this.user.email)
+
       this.restaurants.map(async (restaurant) => {
         if (restaurant.id === restaurantId) {
           restaurant.isFavorite = !restaurant.isFavorite
           restaurant.isFavorite
-            ? await favoriteService.addRestaurantToFavorites(this.favoriteList.id, restaurantId)
-            : await favoriteService.deleteRestaurantFromFavorites(
-                this.favoriteList.id,
-                restaurantId,
-              )
+            ? await favoriteService.addRestaurantToFavoriteList(restaurantId)
+            : await favoriteService.deleteRestaurantFromFavoriteList(restaurantId)
         }
         return restaurant
       })
-    },
-    restaurantCity(restaurantAddress) {
-      return restaurantAddress.split(',')[1]
     },
     isOpenNow(openingHours) {
       const now = new Date()
@@ -293,18 +293,9 @@ export default {
         await visitsService.createVisit(this.user.id, this.selectedRestaurantForVisit, visitData)
 
         this.closeVisitModal()
-
-        alert('Visite enregistrée avec succès!')
       } catch (error) {
         console.error('Error creating visit:', error)
-
-        alert("Erreur lors de l'enregistrement de la visite")
       }
-    },
-    // Placeholder for fetching user data if needed
-    async fetchUser() {
-      if (this.user) this.user = null
-      else this.user = await userService.getUserById(userId)
     },
   },
 }

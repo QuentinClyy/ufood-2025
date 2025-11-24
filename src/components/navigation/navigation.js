@@ -2,12 +2,14 @@ import UserService from '@/services/user.service.js'
 import RestaurantService from '@/services/restaurant.service.js'
 import { normalizeString } from '@/util/string.util.js'
 import { router } from '@/router/index.js'
+import UserIcon from '@/assets/icons/user.icon.vue'
 
 const userService = new UserService()
 const restaurantService = new RestaurantService()
 
 export default {
   name: 'Navigation',
+  components: { UserIcon },
   data() {
     return {
       userId: null,
@@ -62,7 +64,7 @@ export default {
       this.restaurants = data.items
     },
     async login() {
-      this.userId = '69098b9b4dbbc5ce277f6004'
+      this.userId = '6923623cc97ee38ee758bb9f'
       this.user = await userService.getUserById(this.userId)
     },
     async logout() {

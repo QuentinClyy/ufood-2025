@@ -4,7 +4,7 @@
       <div class="flex h-14 items-center justify-between">
         <div class="flex w-1/3 gap-3">
           <button
-            class="md:hidden inline-flex items-center justify-center rounded-xl p-2 hover:bg-gray-100/50 dark:hover:bg-zinc-800 focus:outline-none focus-visible:ring focus-visible:ring-indigo-500 text-gray-900 dark:text-zinc-100"
+            class="md:hidden inline-flex items-center justify-center rounded-xl p-2 hover:bg-gray-100/50 dark:hover:bg-zinc-800 focus:outline-none focus-visible:ring focus-visible:ring-indigo-500 text-gray-900 dark:text-zinc-100 cursor-pointer"
             :aria-expanded="hamburgerOpen ? 'true' : 'false'"
             aria-controls="mobile-menu"
             @click="hamburgerOpen = !hamburgerOpen"
@@ -81,15 +81,10 @@
         <div class="flex items-center gap-2 sm:gap-3">
           <RouterLink
             v-if="user"
-            :to="`/user/${this.user.id}`"
+            :to="`/user/me`"
             class="hidden sm:inline-flex items-center gap-2 rounded-xl px-3 py-1.5 text-sm hover:bg-gray-100/50 dark:hover:bg-zinc-800 text-gray-900 dark:text-zinc-100"
           >
-            <svg viewBox="0 0 24 24" class="h-4 w-4" aria-hidden="true">
-              <path
-                fill="currentColor"
-                d="M12 12c2.76 0 5-2.24 5-5S14.76 2 12 2 7 4.24 7 7s2.24 5 5 5Zm0 2c-3.33 0-10 1.67-10 5v3h20v-3c0-3.33-6.67-5-10-5Z"
-              />
-            </svg>
+            <UserIcon />
             <span>{{ user.name || 'Utilisateur' }}</span>
           </RouterLink>
 
@@ -108,7 +103,7 @@
         class="md:hidden overflow-hidden transition-all duration-300"
         :class="hamburgerOpen ? 'max-h-96 py-3' : 'max-h-0 py-0'"
       >
-        <div class="flex flex-col gap-3 border-t border-gray-200/70 dark:border-zinc-800 pt-3">
+        <div class="flex flex-col mx-2 gap-3 border-t border-gray-200/70 dark:border-zinc-800 pt-3">
           <div class="search-container">
             <input
               v-model="searchTerm"
@@ -137,18 +132,11 @@
 
           <div class="flex justify-between">
             <button
-              class="inline-flex gap-2 rounded-xl border border-gray-300/80 dark:border-zinc-700 px-3 py-1.5 text-sm font-medium hover:bg-gray-100/50 dark:hover:bg-zinc-800 focus:outline-none focus-visible:ring focus-visible:ring-indigo-500 text-gray-900 dark:text-zinc-100"
+              class="inline-flex gap-2 rounded-xl border border-gray-300/80 dark:border-zinc-700 px-3 py-1.5 text-sm font-medium hover:bg-gray-100/50 dark:hover:bg-zinc-800 focus:outline-none focus-visible:ring focus-visible:ring-indigo-500 text-gray-900 dark:text-zinc-100 cursor-pointer"
               @click="this.user ? logout() : login()"
             >
               {{ user ? 'Se déconnecter' : 'Se connecter' }}
             </button>
-            <RouterLink
-              v-if="user"
-              :to="`/user/${this.user.id}`"
-              class="text-sm px-3 py-1.5 text-gray-900 dark:text-zinc-100"
-            >
-              <span>{{ user.name || 'Utilisateur' }}</span>
-            </RouterLink>
           </div>
         </div>
       </div>

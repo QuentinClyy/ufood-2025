@@ -15,6 +15,10 @@ export default class UserService {
       },
     })
 
+    if (!response.ok) {
+      return null
+    }
+
     return await response.json()
   }
 }

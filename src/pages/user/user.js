@@ -3,72 +3,111 @@ import RestaurantService from '@/services/restaurant.service.js'
 import { router } from '@/router/index.js'
 import UserService from '@/services/user.service.js'
 import Rating from '@/components/filters/rating.vue'
-import VisitModal from '@/components/modals/visit-modal/visit-modal.vue'
+import VisitModal from '@/components/modals/visit/visit.modal.vue'
 import ExpandButton from '@/components/buttons/expand-button.vue'
 import FavoriteButton from '@/components/buttons/favorite-button.vue'
 import FavoritesService from '@/services/favorites.service.js'
+import UserListModal from '@/components/modals/user-list/user-list.modal.vue'
+import AuthService from '@/services/auth.service.js'
 
 const userService = new UserService()
 const visitService = new VisitsService()
 const restaurantService = new RestaurantService()
 const favoritesService = new FavoritesService()
+const authService = new AuthService()
 
 export default {
-  name: 'UserProfile',
-  components: { FavoriteButton, ExpandButton, VisitModal, Rating },
+  components: { UserListModal, FavoriteButton, ExpandButton, VisitModal, Rating },
   data() {
     return {
-      user: {},
+      user: null,
       loading: true,
       isVisitModalOpen: false,
+      isFollowingModalOpen: false,
+      isFollowersModalOpen: false,
+      isCurrentUser: false,
+      userList: [],
+      userListTitle: '',
       selectedVisit: null,
       visitsExpanded: true,
+      restaurantsCache: new Map(),
       favoriteLists: [],
       expandedLists: {},
+      selectedFavoriteListId: null,
       editingListId: null,
       editingListName: '',
       newListName: '',
     }
   },
-
+  watch: {
+    selectedFavoriteListId: {
+      handler() {},
+      deep: true,
+    },
+    '$route.params.id': {
+      async handler() {
+        const currentUser = await authService.getCurrentUser()
+        if (currentUser && currentUser.id === this.$route.params.id) {
+          await router.push(`/user/me`)
+          return
+        }
+        await this.init()
+      },
+      immediate: true,
+    },
+  },
   methods: {
     async init() {
       try {
+        this.loading = true
         await this.fetchData()
-        await this.loadFavoritesLists()
       } catch (e) {
         console.error('Error during user init: ', e)
-      } finally {
-        this.loading = false
       }
     },
 
     async fetchData() {
       try {
-        //const url = window.location.href
-        //const id = url.split('/').pop()
-        const userId = favoritesService.getCurrentUserId()
-        this.user = await userService.getUserById(userId)
+        const url = window.location.href
+        const userId = url.split('/').pop()
+        const currentUser = await authService.getCurrentUser() //TODO: Change with auth
+
+        this.isCurrentUser = userId === 'me'
+
+        if (!currentUser) {
+          this.loading = false
+          return
+        }
+
+        this.user = this.isCurrentUser
+          ? await userService.getUserById(currentUser?.id)
+          : await userService.getUserById(userId)
+
+        if (!this.user) {
+          this.loading = false
+          return
+        }
 
         const visitResponse = await visitService.getVisits(this.user.id)
         this.user.visits = await this.processVisits(visitResponse.items)
+
+        await this.loadFavoritesLists()
+        this.loading = false
       } catch (error) {
         console.error('Error fetching user data or restaurants:', error)
       }
     },
 
     async processVisits(visits) {
-      const restaurantCache = new Map()
-
       const visitPromises = visits.map(async (visit) => {
         const restaurantId = visit.restaurant_id
 
-        if (!restaurantCache.has(restaurantId)) {
+        if (!this.restaurantsCache.has(restaurantId)) {
           const restaurantPromise = restaurantService.getRestaurantById(restaurantId)
-          restaurantCache.set(restaurantId, restaurantPromise)
+          this.restaurantsCache.set(restaurantId, restaurantPromise)
         }
 
-        const restaurant = await restaurantCache.get(restaurantId)
+        const restaurant = await this.restaurantsCache.get(restaurantId)
 
         return {
           ...visit,
@@ -84,6 +123,27 @@ export default {
       router.push(`/restaurant/${restaurantId}`)
     },
 
+    openFollowingModal(event) {
+      event.stopPropagation()
+      this.isFollowingModalOpen = true
+      this.userList = this.user.following
+      this.userListTitle = 'Abonnements'
+    },
+
+    openFollowersModal(event) {
+      event.stopPropagation()
+      this.isFollowersModalOpen = true
+      this.userList = this.user.followers
+      this.userListTitle = 'Abonnés'
+    },
+
+    closeUserListModal() {
+      this.isFollowersModalOpen = false
+      this.isFollowingModalOpen = false
+      this.userList = []
+      this.userListTitle = ''
+    },
+
     openVisitModal(visit, event) {
       event.stopPropagation()
       this.selectedVisit = visit
@@ -96,8 +156,28 @@ export default {
     },
 
     async loadFavoritesLists() {
-      const { lists } = await favoritesService.getAllLists()
-      this.favoriteLists = lists
+      const lists = favoritesService.getFavoriteListsByUserId(this.user.id)
+      if (!lists) return
+
+      const favoritesPromises = lists.map(async (favoriteList) => {
+        favoriteList.restaurants = await Promise.all(
+          favoriteList.restaurants.map(async (restaurant) => {
+            if (!this.restaurantsCache.has(restaurant.id)) {
+              const restaurantPromise = restaurantService.getRestaurantById(restaurant.id)
+              this.restaurantsCache.set(restaurant.id, restaurantPromise)
+            }
+
+            return await this.restaurantsCache.get(restaurant.id)
+          }),
+        )
+        return favoriteList
+      })
+
+      this.favoriteLists = await Promise.all(favoritesPromises)
+      const selectedFavoriteList = await favoritesService.getOrCreateCurrentFavoriteList(
+        this.user.email,
+      )
+      this.selectedFavoriteListId = selectedFavoriteList.id
 
       this.expandedLists = {}
       lists.forEach((l) => {
@@ -110,17 +190,26 @@ export default {
     },
 
     startRenameList(list) {
-      this.editingListId = list.id
-      this.editingListName = list.name
+      if (this.isCurrentUser) {
+        this.editingListId = list.id
+        this.editingListName = list.name
+      }
+    },
+
+    cancelRenameList() {
+      this.editingListId = null
+      this.editingListName = ''
     },
 
     async saveRenameList(list) {
       if (!this.editingListId) return
 
       const newName = this.editingListName.trim() || list.name
-      const updatedLists = await favoritesService.renameList(this.editingListId, newName)
+      await favoritesService.renameList(this.editingListId, newName)
 
-      this.favoriteLists = updatedLists
+      this.favoriteLists = this.favoriteLists.map((l) =>
+        l.id === this.editingListId ? { ...l, name: newName } : l,
+      )
       this.editingListId = null
       this.editingListName = ''
     },
@@ -129,15 +218,21 @@ export default {
       const name = this.newListName.trim()
       if (!name) return
 
-      const newList = await favoritesService.createList(name)
+      const newList = await favoritesService.createFavoriteList(this.user.email, name, [])
       this.favoriteLists.push(newList)
       this.expandedLists[newList.id] = true
       this.newListName = ''
     },
 
     async deleteList(list) {
-      const updated = await favoritesService.deleteList(list.id)
-      this.favoriteLists = updated
+      if (list.id === this.selectedFavoriteListId) {
+        const newSelectedFavoriteList = this.favoriteLists[0] || null
+        this.selectedFavoriteListId = newSelectedFavoriteList.id
+        favoritesService.setCurrentFavoriteList(newSelectedFavoriteList)
+      }
+
+      await favoritesService.deleteFavoriteListById(list.id)
+      this.favoriteLists = this.favoriteLists.filter((l) => l.id !== list.id)
 
       const newExpanded = {}
       this.favoriteLists.forEach((l) => {
@@ -147,28 +242,22 @@ export default {
     },
 
     async removeFavorite(list, restaurantId) {
-      const updatedList = await favoritesService.removeRestaurantFromList(list.id, restaurantId)
-      this.favoriteLists = this.favoriteLists.map((l) => (l.id === list.id ? updatedList : l))
-    },
-
-    startEditFavoritesTitle() {
-      this.favoritesTitleDraft = this.favoritesTitle
-      this.editingFavoritesTitle = true
-    },
-
-    async saveFavoritesTitle() {
-      const name = (this.favoritesTitleDraft || '').trim() || 'Restaurants favoris'
-      const updated = await favoritesService.updateFavoriteList({
-        id: favoritesService.getCurrentUserId(),
-        name,
-        restaurants: this.favorites,
+      await favoritesService.deleteRestaurantFromFavoriteList(restaurantId, list.id)
+      this.favoriteLists = this.favoriteLists.map((l) => {
+        if (l.id === list.id) {
+          return {
+            ...l,
+            restaurants: l.restaurants.filter((r) => r.id !== restaurantId),
+          }
+        }
+        return l
       })
-
-      this.favoritesTitle = updated.name
-      this.editingFavoritesTitle = false
+    },
+    selectFavoriteList(list) {
+      this.selectedFavoriteListId = list.id
+      favoritesService.setCurrentFavoriteList(list)
     },
   },
-
   mounted() {
     this.init()
   },
