@@ -23,7 +23,6 @@ export default {
   },
   computed: {
     restaurantsList() {
-      console.log(this.users)
       let filtered = [...this.restaurants]
 
       if (this.searchTerm) {
