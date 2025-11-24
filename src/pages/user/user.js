@@ -70,7 +70,7 @@ export default {
       try {
         const url = window.location.href
         const userId = url.split('/').pop()
-        const currentUser = await authService.getCurrentUser() //TODO: Change with auth
+        const currentUser = await authService.getCurrentUser()
 
         this.isCurrentUser = userId === 'me'
 
@@ -259,6 +259,10 @@ export default {
     },
   },
   mounted() {
+    window.addEventListener('auth-updated', this.init)
     this.init()
+  },
+  beforeUnmount() {
+    window.removeEventListener('auth-updated', this.init)
   },
 }

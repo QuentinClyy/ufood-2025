@@ -129,6 +129,6 @@
 </template>
 
 <script>
-import authModal from './auth-modal.js'
+import authModal from './auth.modal.js'
 export default authModal
 </script>

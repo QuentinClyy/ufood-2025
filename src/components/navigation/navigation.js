@@ -4,7 +4,7 @@ import AuthService from '@/services/auth.service.js'
 import { normalizeString } from '@/util/string.util.js'
 import { router } from '@/router/index.js'
 import UserIcon from '@/assets/icons/user.icon.vue'
-import AuthModal from '@/components/modals/auth-modal/auth-modal.vue'
+import AuthModal from '@/components/modals/auth/auth.modal.vue'
 
 const userService = new UserService()
 const restaurantService = new RestaurantService()
@@ -17,6 +17,7 @@ export default {
     return {
       userId: null,
       user: null,
+      isAuthenticated: false,
       restaurants: [],
       users: [],
       hamburgerOpen: false,
@@ -59,7 +60,7 @@ export default {
       this.user = authService.getCurrentUser()
       if (this.user) {
         this.userId = this.user.id
-        await authService.verifySession(this.userId)
+        this.isAuthenticated = await authService.isAuthenticated()
       }
       await this.fetchData()
     },
@@ -70,7 +71,8 @@ export default {
         const restaurantData = await restaurantService.getRestaurants()
         let userData = { items: [] }
 
-        if (this.user) userData = await userService.getUsers(this.searchTerm)
+        if (this.user && this.isAuthenticated && this.searchTerm)
+          userData = await userService.getUsers(this.searchTerm)
 
         data = {
           restaurants: restaurantData.items,
@@ -92,12 +94,14 @@ export default {
       this.user = user
       this.userId = user.id
       this.closeAuthModal()
+      window.dispatchEvent(new Event('auth-updated'))
       await this.fetchData()
     },
     async logout() {
-      authService.logout()
+      await authService.logout()
       this.userId = null
       this.user = null
+      window.dispatchEvent(new Event('auth-updated'))
       await this.fetchData()
     },
     async search(event) {

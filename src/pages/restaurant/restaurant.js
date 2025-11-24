@@ -61,7 +61,7 @@ export default {
       async handler() {
         await this.init()
       },
-      immediate: false,
+      immediate: true,
     },
   },
 
@@ -176,10 +176,12 @@ export default {
 
   async mounted() {
     window.addEventListener('keydown', this.onKey)
+    window.addEventListener('auth-updated', this.init)
     await this.init()
   },
 
   beforeUnmount() {
     window.removeEventListener('keydown', this.onKey)
+    window.removeEventListener('auth-updated', this.init)
   },
 }

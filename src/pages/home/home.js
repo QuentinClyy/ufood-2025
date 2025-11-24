@@ -67,12 +67,8 @@ export default {
       showMap: false,
     }
   },
-  watch: {
-    async user() {
-      await this.initializeFavorites()
-    },
-  },
   mounted() {
+    window.addEventListener('auth-updated', this.initializeFavorites)
     this.init()
   },
   computed: {
@@ -191,7 +187,6 @@ export default {
       this.sortKey = this.sortOptions[0]
 
       await this.fetchRestaurants()
-      this.user = await authService.getCurrentUser()
       await this.initializeFavorites()
     },
     async fetchRestaurants() {
@@ -205,6 +200,8 @@ export default {
       this.restaurants = data.items
     },
     async initializeFavorites() {
+      this.user = await authService.getCurrentUser()
+
       if (!this.user) {
         this.favoriteList = null
         return
@@ -301,5 +298,8 @@ export default {
         console.error('Error creating visit:', error)
       }
     },
+  },
+  beforeUnmount() {
+    window.removeEventListener('auth-updated', this.initializeFavorites)
   },
 }

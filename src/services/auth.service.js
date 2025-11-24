@@ -1,20 +1,19 @@
+import { ref } from 'vue'
+
+const currentUser = ref(null)
+
 export default class AuthService {
   constructor() {
     this.baseURL = import.meta.env.VITE_APP_API_URL
-    this.token = import.meta.env.VITE_APP_TOKEN
-    this.authURL = this.baseURL.replace('/unsecure', '')
-  }
-
-  registerToken(token) {
-    this.token = token
+    this.tokenCacheKey = 'currentToken'
+    this.currentUserCacheKey = 'currentUser'
   }
 
   async login(email, password) {
-    const response = await fetch(`${this.authURL}/login`, {
+    const response = await fetch(`${this.baseURL}/login`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: this.token,
       },
       body: JSON.stringify({ email, password }),
     })
@@ -27,18 +26,20 @@ export default class AuthService {
     const data = await response.json()
     const user = data.user || data
     if (data.token) {
-      localStorage.setItem('token', data.token)
+      localStorage.setItem(this.tokenCacheKey, data.token)
     }
-    localStorage.setItem('user', JSON.stringify(user))
+    localStorage.setItem(this.currentUserCacheKey, JSON.stringify(user))
+
+    currentUser.value = user
+
     return user
   }
 
   async signup(name, email, password) {
-    const response = await fetch(`${this.authURL}/signup`, {
+    const response = await fetch(`${this.baseURL}/signup`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: this.token,
       },
       body: JSON.stringify({ name, email, password }),
     })
@@ -51,40 +52,56 @@ export default class AuthService {
     const data = await response.json()
     const user = data.user || data
     if (data.token) {
-      localStorage.setItem('token', data.token)
+      localStorage.setItem(this.tokenCacheKey, data.token)
     }
-    localStorage.setItem('user', JSON.stringify(user))
+    localStorage.setItem(this.currentUserCacheKey, JSON.stringify(user))
     return user
   }
 
   getCurrentUser() {
-    const userStr = localStorage.getItem('user')
+    const userStr = localStorage.getItem(this.currentUserCacheKey)
     if (userStr) {
-      return JSON.parse(userStr)
+      currentUser.value = JSON.parse(userStr)
+      return currentUser.value
     }
     return null
   }
 
-  logout() {
-    localStorage.removeItem('token')
-    localStorage.removeItem('user')
+  async logout() {
+    try {
+      const response = await fetch(`${this.baseURL}/logout`, {
+        method: 'POST',
+        headers: {
+          Authorization: localStorage.getItem(this.tokenCacheKey),
+        },
+      })
+
+      if (!response.ok) {
+        throw new Error('Logout failed')
+      }
+
+      localStorage.removeItem(this.tokenCacheKey)
+      localStorage.removeItem(this.currentUserCacheKey)
+      currentUser.value = null
+    } catch (error) {
+      console.error('Logout error:', error)
+    }
   }
 
-  async verifySession(userId) {
-    const token = localStorage.getItem('token')
+  async isAuthenticated() {
+    const token = localStorage.getItem(this.tokenCacheKey)
     if (!token) return false
 
     try {
-      const response = await fetch(`${this.authURL}/users/${userId}`, {
+      const response = await fetch(`${this.baseURL}/token`, {
+        method: 'GET',
         headers: {
           Authorization: token,
         },
       })
 
       if (response.status === 401 || response.status === 403) {
-        this.logout()
-        alert('Votre session a expiré. Veuillez vous reconnecter.')
-        window.location.href = '/'
+        await this.logout()
         return false
       }
 

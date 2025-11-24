@@ -3,11 +3,6 @@ import { authFetch } from '@/util/http.util.js'
 export default class VisitsService {
   constructor() {
     this.baseURL = import.meta.env.VITE_APP_API_URL
-    this.token = import.meta.env.VITE_APP_TOKEN
-  }
-
-  registerToken(token) {
-    this.token = token
   }
 
   async getVisits(userId) {

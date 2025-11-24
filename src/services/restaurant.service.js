@@ -1,14 +1,7 @@
-import { authFetch } from '@/util/http.util.js'
-
 export default class RestaurantService {
   constructor() {
     this.baseURL = import.meta.env.VITE_APP_API_URL
     this.cacheKey = 'restaurants_cache'
-    this.token = import.meta.env.VITE_APP_TOKEN
-  }
-
-  registerToken(token) {
-    this.token = token
   }
 
   async getRestaurants() {
@@ -18,7 +11,7 @@ export default class RestaurantService {
       return cachedData
     }
 
-    const response = await authFetch(`${this.baseURL}/restaurants?limit=200`)
+    const response = await fetch(`${this.baseURL}/unsecure/restaurants?limit=200`)
 
     const data = await response.json()
 
@@ -38,7 +31,7 @@ export default class RestaurantService {
       return cachedData.items.find((restaurant) => restaurant.id === restaurantId)
     }
 
-    const response = await authFetch(`${this.baseURL}/restaurants/${restaurantId}`)
+    const response = await fetch(`${this.baseURL}/unsecure/restaurants/${restaurantId}`)
 
     return await response.json()
   }
