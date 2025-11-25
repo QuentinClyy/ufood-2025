@@ -2,6 +2,7 @@ import Rating from '@/components/filters/rating.vue'
 import CloseIcon from '@/assets/icons/close.icon.vue'
 import RightArrowIcon from '@/assets/icons/right-arrow.icon.vue'
 import rating from '@/components/filters/rating.vue'
+import { showToast } from '@/util/toast-manager.helper.js'
 
 export default {
   name: 'VisitModal',
@@ -79,6 +80,7 @@ export default {
         await this.$emit('submit', { ...this.formData })
         this.resetForm()
       } catch (error) {
+        showToast('Error submitting visit', 'error')
         console.error('Error submitting visit:', error)
       } finally {
         this.isSubmitting = false

@@ -20,6 +20,7 @@ import RestaurantCard from '@/components/cards/restaurant-card.vue'
 import AuthService from '@/services/auth.service.js'
 import ExpandIcon from '@/assets/icons/expand.icon.vue'
 import ExpandButton from '@/components/buttons/expand-button.vue'
+import { showToast } from '@/util/toast-manager.helper.js'
 
 const restaurantService = new RestaurantService()
 const optionsService = new OptionService()
@@ -196,6 +197,7 @@ export default {
         data = await restaurantService.getRestaurants()
       } catch (err) {
         console.error(err)
+        showToast('Error while fetching data', 'error')
       }
       this.restaurants = data.items
     },
@@ -204,6 +206,7 @@ export default {
 
       if (!this.user) {
         this.favoriteList = null
+        this.restaurants.map((restaurant) => (restaurant.isFavorite = false))
         return
       }
       this.favoriteList = await favoriteService.getOrCreateCurrentFavoriteList(this.user.email)
@@ -295,6 +298,7 @@ export default {
 
         this.closeVisitModal()
       } catch (error) {
+        showToast('Error creating visite', 'error')
         console.error('Error creating visit:', error)
       }
     },

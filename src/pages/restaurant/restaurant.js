@@ -14,6 +14,7 @@ import VisitsService from '@/services/visits.service.js'
 import VisitModal from '@/components/modals/visit/visit.modal.vue'
 import FavoritesService from '@/services/favorites.service.js'
 import AuthService from '@/services/auth.service.js'
+import { showToast } from '@/util/toast-manager.helper.js'
 
 const googleMapsApiKey = import.meta.env.VITE_APP_GOOGLE_MAPS_API_KEY
 
@@ -169,6 +170,7 @@ export default {
         await visitsService.createVisit(this.user.id, restaurantId, visitData)
         this.closeVisitModal()
       } catch (error) {
+        showToast('Error creating visit', 'error')
         console.error('Error creating visit:', error)
       }
     },

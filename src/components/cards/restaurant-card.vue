@@ -37,9 +37,12 @@
             {{ restaurant.name }}
           </h2>
           <favorite-button
-            v-if="favoriteList"
             :isFavorite="restaurant.isFavorite || false"
-            @click="handleFavorite(restaurant.id)"
+            @click="
+              favoriteList
+                ? handleFavorite(restaurant.id)
+                : showToast('Veuillez vous connecter pour ajouter aux favoris.', 'error')
+            "
           />
         </div>
         <span
@@ -76,9 +79,12 @@
         </div>
       </div>
       <button
-        v-if="user"
         type="button"
-        @click="openVisitModal(restaurant.id, $event)"
+        @click.stop="
+          user
+            ? openVisitModal(restaurant.id, $event)
+            : showToast('Veuillez vous connecter pour enregistrer une visite.', 'error')
+        "
         class="w-full mt-3 rounded-xl bg-gradient-to-r from-gray-900 to-gray-700 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:from-gray-800 hover:to-gray-600 hover:shadow-md dark:from-white dark:to-zinc-200 dark:text-gray-900 dark:hover:from-zinc-100 dark:hover:to-zinc-300 cursor-pointer"
       >
         Enregistrer une visite
@@ -92,6 +98,7 @@ import { defineComponent } from 'vue'
 import FavoriteButton from '@/components/buttons/favorite-button.vue'
 import Tag from '@/components/filters/tag.vue'
 import Rating from '@/components/filters/rating.vue'
+import { showToast } from '@/util/toast-manager.helper.js'
 
 export default defineComponent({
   name: 'RestaurantCard',
@@ -134,6 +141,7 @@ export default defineComponent({
     },
   },
   methods: {
+    showToast,
     handleFavorite(restaurantId) {
       this.$emit('toggle-favorite', restaurantId)
     },

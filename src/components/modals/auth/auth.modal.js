@@ -1,5 +1,6 @@
 import CloseIcon from '@/assets/icons/close.icon.vue'
 import AuthService from '@/services/auth.service.js'
+import { showToast } from '@/util/toast-manager.helper.js'
 
 const authService = new AuthService()
 
@@ -20,6 +21,7 @@ export default {
         name: '',
         email: '',
         password: '',
+        confirmPassword: '',
       },
       isSubmitting: false,
       errorMessage: '',
@@ -54,6 +56,12 @@ export default {
         if (this.isLogin) {
           user = await authService.login(this.formData.email, this.formData.password)
         } else {
+          if (this.formData.password !== this.formData.confirmPassword) {
+            this.errorMessage = 'Les mots de passe ne correspondent pas.'
+            this.isSubmitting = false
+            return
+          }
+
           user = await authService.signup(
             this.formData.name,
             this.formData.email,
@@ -63,11 +71,13 @@ export default {
 
         this.$emit('login-success', user)
         this.closeModal()
+        showToast('Connexion réussie', 'success')
       } catch (error) {
         console.error('Auth error:', error)
-        this.errorMessage = this.isLogin
-          ? 'Combinaison courriel et mot de passe invalide.'
-          : "Erreur lors de l'inscription. Veuillez réessayer."
+        if (!this.errorMessage)
+          this.errorMessage = this.isLogin
+            ? 'Combinaison courriel et mot de passe invalide.'
+            : "Erreur lors de l'inscription. Veuillez réessayer."
       } finally {
         this.isSubmitting = false
       }

@@ -3,6 +3,7 @@ import { shallowRef } from 'vue'
 import { MarkerClusterer } from '@googlemaps/markerclusterer'
 import { UfoodMarkerRenderer } from '@/util/marker-renderer.js'
 import ToggleButton from '@/components/buttons/toggle-button.vue'
+import { showToast } from '@/util/toast-manager.helper.js'
 const googleMapsApiKey = import.meta.env.VITE_APP_GOOGLE_MAPS_API_KEY
 const googleMapId = import.meta.env.VITE_APP_GOOGLE_MAP_ID
 
@@ -60,6 +61,7 @@ export default {
             this.initGoogleMap(this.userPosition)
           },
           (err) => {
+            showToast('Impossible de récupérer la position', 'error')
             console.warn('Impossible de récupérer la position', err)
             this.initGoogleMap({ lat: 45.395, lng: -73.892 })
           },

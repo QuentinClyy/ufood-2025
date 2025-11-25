@@ -9,7 +9,7 @@ Application web Vue.js pour la gestion et la recherche de restaurants.
 Créez un fichier `.env.local` à la racine du projet avec les variables d'environnement suivantes :
 
 ```env
-VITE_APP_API_URL=https://ufoodapi.herokuapp.com/unsecure
+VITE_APP_API_URL=https://ufoodapi.herokuapp.com
 VITE_APP_GOOGLE_MAP_ID=baf3c92119af830de202c89a
 VITE_APP_GOOGLE_MAPS_API_KEY=AIzaSyDdlIVybLLXe71u7TmvI5POtFsqa9J5lpc
 ```

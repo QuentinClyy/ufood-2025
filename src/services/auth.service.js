@@ -1,4 +1,5 @@
 import { ref } from 'vue'
+import { showToast } from '@/util/toast-manager.helper.js'
 
 const currentUser = ref(null)
 
@@ -77,13 +78,15 @@ export default class AuthService {
       })
 
       if (!response.ok) {
-        throw new Error('Logout failed')
+        throw new Error(response.status)
       }
 
       localStorage.removeItem(this.tokenCacheKey)
       localStorage.removeItem(this.currentUserCacheKey)
       currentUser.value = null
+      showToast('Déconnexion réussie', 'success')
     } catch (error) {
+      showToast('Logout error', 'error')
       console.error('Logout error:', error)
     }
   }
@@ -104,7 +107,7 @@ export default class AuthService {
       if (response.status === 401 || response.status === 403) {
         await this.logout()
         window.dispatchEvent(new Event('auth-updated'))
-        alert('Votre session a expiré. Veuillez vous reconnecter.')
+        showToast('Votre session a expiré. Veuillez vous reconnecter.', 'warning')
         window.location.href = '/'
         return false
       }

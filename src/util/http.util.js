@@ -1,3 +1,5 @@
+import { showToast } from '@/util/toast-manager.helper.js'
+
 const STATIC_TOKEN = import.meta.env.VITE_APP_TOKEN
 
 const tokenCacheKey = 'currentToken'
@@ -17,7 +19,7 @@ export async function authFetch(url, options = {}) {
     localStorage.removeItem(tokenCacheKey)
     localStorage.removeItem(currentUserCacheKey)
     window.dispatchEvent(new Event('auth-updated'))
-    alert('Votre session a expiré. Veuillez vous reconnecter.')
+    showToast('Votre session a expiré. Veuillez vous reconnecter.', 'warning')
   }
 
   return response

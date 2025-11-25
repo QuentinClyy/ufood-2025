@@ -9,6 +9,7 @@ import FavoriteButton from '@/components/buttons/favorite-button.vue'
 import FavoritesService from '@/services/favorites.service.js'
 import UserListModal from '@/components/modals/user-list/user-list.modal.vue'
 import AuthService from '@/services/auth.service.js'
+import { showToast } from '@/util/toast-manager.helper.js'
 
 const userService = new UserService()
 const visitService = new VisitsService()
@@ -62,6 +63,7 @@ export default {
         this.loading = true
         await this.fetchData()
       } catch (e) {
+        showToast('Error during user init', 'error')
         console.error('Error during user init: ', e)
       }
     },
@@ -94,6 +96,7 @@ export default {
         await this.loadFavoritesLists()
         this.loading = false
       } catch (error) {
+        showToast('Error fetching data', 'error')
         console.error('Error fetching user data or restaurants:', error)
       }
     },

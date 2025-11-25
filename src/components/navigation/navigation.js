@@ -5,6 +5,7 @@ import { normalizeString } from '@/util/string.util.js'
 import { router } from '@/router/index.js'
 import UserIcon from '@/assets/icons/user.icon.vue'
 import AuthModal from '@/components/modals/auth/auth.modal.vue'
+import { showToast } from '@/util/toast-manager.helper.js'
 
 const userService = new UserService()
 const restaurantService = new RestaurantService()
@@ -79,6 +80,7 @@ export default {
           users: userData.items,
         }
       } catch (err) {
+        showToast('Error while fetching data', 'error')
         console.error(err)
       }
       this.restaurants = data.restaurants

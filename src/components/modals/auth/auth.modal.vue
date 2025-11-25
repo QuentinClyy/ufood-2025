@@ -83,6 +83,24 @@
                 />
               </div>
 
+              <!-- Confirm Password -->
+              <div v-if="!isLogin">
+                <label
+                  for="auth-confirm-password"
+                  class="block text-sm font-medium text-gray-700 dark:text-zinc-300 mb-2"
+                >
+                  Mot de passe <span class="text-rose-500">*</span>
+                </label>
+                <input
+                  id="auth-confirm-password"
+                  type="password"
+                  v-model="formData.confirmPassword"
+                  required
+                  class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-gray-900 shadow-sm transition focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-500/20 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white dark:focus:border-rose-400"
+                  placeholder="••••••••"
+                />
+              </div>
+
               <!-- Error Message -->
               <div
                 v-if="errorMessage"
