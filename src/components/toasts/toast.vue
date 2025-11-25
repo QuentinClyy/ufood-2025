@@ -31,6 +31,8 @@ export default {
       const id = Date.now()
       this.toasts.push({ id, message, type })
 
+      if (this.toasts.length > 3) this.toasts.splice(0, this.toasts.length - 3)
+
       setTimeout(() => {
         this.toasts = this.toasts.filter((t) => t.id !== id)
       }, 3000)
