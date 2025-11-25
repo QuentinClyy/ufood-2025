@@ -93,7 +93,8 @@ export default class AuthService {
     if (!token) return false
 
     try {
-      const response = await fetch(`${this.baseURL}/token`, {
+      const response = await fetch(`${this.baseURL}/users?limit=1`, {
+        //todo: token route returns unauthorized
         method: 'GET',
         headers: {
           Authorization: token,
@@ -102,6 +103,9 @@ export default class AuthService {
 
       if (response.status === 401 || response.status === 403) {
         await this.logout()
+        window.dispatchEvent(new Event('auth-updated'))
+        alert('Votre session a expiré. Veuillez vous reconnecter.')
+        window.location.href = '/'
         return false
       }
 

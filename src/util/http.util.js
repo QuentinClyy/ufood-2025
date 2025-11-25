@@ -16,8 +16,8 @@ export async function authFetch(url, options = {}) {
   if (response.status === 401) {
     localStorage.removeItem(tokenCacheKey)
     localStorage.removeItem(currentUserCacheKey)
+    window.dispatchEvent(new Event('auth-updated'))
     alert('Votre session a expiré. Veuillez vous reconnecter.')
-    window.location.href = '/'
   }
 
   return response

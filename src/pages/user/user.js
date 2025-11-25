@@ -49,9 +49,9 @@ export default {
         const currentUser = await authService.getCurrentUser()
         if (currentUser && currentUser.id === this.$route.params.id) {
           await router.push(`/user/me`)
-          return
+        } else {
+          await this.init()
         }
-        await this.init()
       },
       immediate: true,
     },
@@ -68,6 +68,7 @@ export default {
 
     async fetchData() {
       try {
+        this.loading = true
         const url = window.location.href
         const userId = url.split('/').pop()
         const currentUser = await authService.getCurrentUser()
@@ -75,13 +76,12 @@ export default {
         this.isCurrentUser = userId === 'me'
 
         if (!currentUser) {
+          this.user = null
           this.loading = false
           return
         }
 
-        this.user = this.isCurrentUser
-          ? await userService.getUserById(currentUser?.id)
-          : await userService.getUserById(userId)
+        this.user = this.isCurrentUser ? currentUser : await userService.getUserById(userId)
 
         if (!this.user) {
           this.loading = false
