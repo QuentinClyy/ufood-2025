@@ -229,6 +229,15 @@
                 </div>
               </div>
             </div>
+            <div class="text-center text-gray-600 dark:text-zinc-400 mt-6">
+              <p v-if="favoriteLists.length === 0">Aucune liste de favoris.</p>
+              <a
+                href="/"
+                class="mt-4 inline-block rounded-lg bg-blue-600 px-5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700"
+              >
+                Aller à l'accueil
+              </a>
+            </div>
           </div>
         </section>
       </template>
