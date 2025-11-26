@@ -26,6 +26,7 @@ export default {
       isVisitModalOpen: false,
       isFollowingModalOpen: false,
       isFollowersModalOpen: false,
+      isFollowing: false,
       isCurrentUser: false,
       userList: [],
       userListTitle: '',
@@ -83,12 +84,18 @@ export default {
           return
         }
 
-        this.user = this.isCurrentUser ? currentUser : await userService.getUserById(userId)
+        this.user = this.isCurrentUser
+          ? await userService.getUserById(currentUser.id)
+          : await userService.getUserById(userId)
 
         if (!this.user) {
           this.loading = false
           return
         }
+
+        this.isFollowing = this.isCurrentUser
+          ? false
+          : await userService.isFollowingUserById(this.user.id)
 
         const visitResponse = await visitService.getVisits(this.user.id)
         this.user.visits = await this.processVisits(visitResponse.items)
@@ -159,8 +166,17 @@ export default {
     },
 
     async loadFavoritesLists() {
-      const lists = favoritesService.getFavoriteListsByUserId(this.user.id)
-      if (!lists) return
+      const defaultList = await favoritesService.getOrCreateCurrentFavoriteList(
+        this.user.id,
+        this.user.email,
+      )
+      this.selectedFavoriteListId = defaultList.id
+      const lists = await favoritesService.getFavoriteListsByUserId(this.user.id)
+
+      if (!lists) {
+        this.favoriteLists = [defaultList]
+        return
+      }
 
       const favoritesPromises = lists.map(async (favoriteList) => {
         favoriteList.restaurants = await Promise.all(
@@ -177,10 +193,6 @@ export default {
       })
 
       this.favoriteLists = await Promise.all(favoritesPromises)
-      const selectedFavoriteList = await favoritesService.getOrCreateCurrentFavoriteList(
-        this.user.email,
-      )
-      this.selectedFavoriteListId = selectedFavoriteList.id
 
       this.expandedLists = {}
       lists.forEach((l) => {
@@ -204,11 +216,18 @@ export default {
       this.editingListName = ''
     },
 
-    async saveRenameList(list) {
+    async saveRenameList() {
       if (!this.editingListId) return
 
-      const newName = this.editingListName.trim() || list.name
-      await favoritesService.renameList(this.editingListId, newName)
+      const newName = this.editingListName.trim()
+
+      try {
+        await favoritesService.updateFavoriteListById(this.editingListId, newName)
+      } catch (error) {
+        console.error('Could not rename list', error)
+        showToast('Could not rename list', 'error')
+        return
+      }
 
       this.favoriteLists = this.favoriteLists.map((l) =>
         l.id === this.editingListId ? { ...l, name: newName } : l,
@@ -221,7 +240,16 @@ export default {
       const name = this.newListName.trim()
       if (!name) return
 
-      const newList = await favoritesService.createFavoriteList(this.user.email, name, [])
+      let newList
+
+      try {
+        newList = await favoritesService.createFavoriteList(this.user.email, name, [])
+      } catch (error) {
+        console.error('Could not create list', error)
+        showToast('Error creating list', 'error')
+        return
+      }
+
       this.favoriteLists.push(newList)
       this.expandedLists[newList.id] = true
       this.newListName = ''
@@ -234,7 +262,14 @@ export default {
         favoritesService.setCurrentFavoriteList(newSelectedFavoriteList)
       }
 
-      await favoritesService.deleteFavoriteListById(list.id)
+      try {
+        await favoritesService.deleteFavoriteListById(list.id)
+      } catch (error) {
+        console.error('Could not delete this list', error)
+        showToast('Error deleting this list', 'error')
+        return
+      }
+
       this.favoriteLists = this.favoriteLists.filter((l) => l.id !== list.id)
 
       const newExpanded = {}
@@ -245,7 +280,14 @@ export default {
     },
 
     async removeFavorite(list, restaurantId) {
-      await favoritesService.deleteRestaurantFromFavoriteList(restaurantId, list.id)
+      try {
+        await favoritesService.deleteRestaurantFromFavoriteList(restaurantId, list.id)
+      } catch (error) {
+        console.error('Could not delete restaurant from this list', error)
+        showToast('Could not delete restaurant from this list', 'error')
+        return
+      }
+
       this.favoriteLists = this.favoriteLists.map((l) => {
         if (l.id === list.id) {
           return {
@@ -259,6 +301,31 @@ export default {
     selectFavoriteList(list) {
       this.selectedFavoriteListId = list.id
       favoritesService.setCurrentFavoriteList(list)
+    },
+    async handleFollow() {
+      try {
+        const currentUser = await authService.getCurrentUser()
+
+        if (this.isFollowing) {
+          await userService.unfollowUserById(this.user.id)
+          this.user.followers = this.user.followers.filter((f) => f.id !== currentUser.id)
+        } else {
+          await userService.followUserById(this.user.id)
+          this.user.followers.push(currentUser)
+        }
+
+        this.isFollowing = !this.isFollowing
+        showToast(
+          `${this.isFollowing ? 'Followed' : 'Unfollowed'} this user successfully`,
+          'success',
+        )
+      } catch (error) {
+        showToast(
+          `Error while trying to ${this.isFollowing ? 'unfollow' : 'follow'} this user`,
+          'error',
+        )
+        console.error(error)
+      }
     },
   },
   mounted() {

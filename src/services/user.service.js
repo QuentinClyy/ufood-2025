@@ -26,4 +26,40 @@ export default class UserService {
 
     return await response.json()
   }
+
+  async isFollowingUserById(userId) {
+    const response = await authFetch(`${this.baseURL}/follow/${userId}`, {
+      method: 'GET',
+    })
+
+    return response.ok
+  }
+
+  async followUserById(userId) {
+    const response = await authFetch(`${this.baseURL}/follow`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ id: userId }),
+    })
+
+    if (!response.ok) {
+      throw new Error('Failed to follow user', response.statusText)
+    }
+
+    return await response.json()
+  }
+
+  async unfollowUserById(userId) {
+    const response = await authFetch(`${this.baseURL}/follow/${userId}`, {
+      method: 'DELETE',
+    })
+
+    if (!response.ok) {
+      throw new Error('Failed to unfollow user', response.statusText)
+    }
+
+    return await response.json()
+  }
 }

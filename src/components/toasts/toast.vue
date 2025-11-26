@@ -1,5 +1,7 @@
 <template>
-  <div class="fixed top-4 left-1/2 -translate-x-1/2 z-[9999] flex flex-col gap-3 w-auto px-4">
+  <div
+    class="fixed top-4 left-1/2 -translate-x-1/2 z-[9999] flex flex-col gap-3 w-auto px-4 pointer-events-none select-none"
+  >
     <TransitionGroup name="toastContainer" tag="div">
       <div
         v-for="toast in toasts"

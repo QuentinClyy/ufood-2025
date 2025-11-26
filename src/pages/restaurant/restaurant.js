@@ -123,10 +123,15 @@ export default {
     },
 
     async handleFavorite() {
-      this.isFavorite = !this.isFavorite
-      this.isFavorite
-        ? await favoritesService.addRestaurantToFavoriteList(this.restaurant.id)
-        : await favoritesService.deleteRestaurantFromFavoriteList(this.restaurant.id)
+      try {
+        this.isFavorite
+          ? await favoritesService.deleteRestaurantFromFavoriteList(this.restaurant.id)
+          : await favoritesService.addRestaurantToFavoriteList(this.restaurant.id)
+        this.isFavorite = !this.isFavorite
+      } catch (error) {
+        console.error('Could not add restaurant to favorites', error)
+        showToast('Could not add restaurant to favorites', 'error')
+      }
     },
 
     parseOpeningHours(hours) {

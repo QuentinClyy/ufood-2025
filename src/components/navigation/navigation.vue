@@ -213,6 +213,14 @@
             >
               {{ user ? 'Se déconnecter' : 'Se connecter' }}
             </button>
+            <RouterLink
+              v-if="user"
+              :to="`/user/me`"
+              class="inline-flex gap-2 text-sm px-3 py-1.5 text-gray-900 dark:text-zinc-100"
+            >
+              <user-icon />
+              <span>{{ user.name || 'Utilisateur' }}</span>
+            </RouterLink>
           </div>
         </div>
       </div>

@@ -3,21 +3,28 @@ import { authFetch } from '@/util/http.util.js'
 export default class FavoritesService {
   constructor() {
     this.baseURL = import.meta.env.VITE_APP_API_URL
-    this.cacheKey = 'favorites_cache'
     this.currentCacheKey = 'current_favorite_cache'
     this.selectedFavoriteList = this.getCurrentFromCache()
   }
 
-  async getOrCreateCurrentFavoriteList(userEmail) {
-    if (!userEmail) return null
+  async getOrCreateCurrentFavoriteList(userId, userEmail) {
+    if (!userEmail || !userId) return null
+    this.selectedFavoriteList = this.getCurrentFromCache()
 
     if (!this.selectedFavoriteList) {
-      const cachedData = this.getFromCache() || []
-      const filteredOutByEmail = cachedData.filter((item) => item.owner.email === userEmail)
-      this.selectedFavoriteList =
-        filteredOutByEmail.length > 0
-          ? filteredOutByEmail[0]
-          : await this.createFavoriteList(userEmail, 'Default Favorites', [])
+      const data = await this.getFavoriteListsByUserId(userId)
+      const defaultFavorites = data?.filter(
+        (favoriteList) => favoriteList.name === 'Default Favorites',
+      )
+
+      if (defaultFavorites.length > 0) {
+        this.selectedFavoriteList = defaultFavorites[0]
+      } else {
+        this.selectedFavoriteList =
+          data.length > 0
+            ? data[0]
+            : await this.createFavoriteList(userEmail, 'Default Favorites', [])
+      }
     }
 
     this.cacheCurrentFavoriteList(this.selectedFavoriteList)
@@ -41,20 +48,6 @@ export default class FavoritesService {
     )
   }
 
-  async getFavoriteListById(favoriteListId) {
-    const cachedData = this.getFromCache()
-
-    if (cachedData) return cachedData.find((list) => list.id === favoriteListId)
-
-    const response = await authFetch(`${this.baseURL}/favorites/${favoriteListId}`)
-
-    const favoriteList = await response.json()
-
-    this.cacheData(favoriteList)
-
-    return favoriteList
-  }
-
   async createFavoriteList(userEmail, favoriteListName, restaurantList = []) {
     const response = await authFetch(`${this.baseURL}/favorites`, {
       method: 'POST',
@@ -63,7 +56,6 @@ export default class FavoritesService {
       },
       body: JSON.stringify({
         name: favoriteListName,
-        owner: userEmail, // Should be removed when adding token from auth
         restaurants: restaurantList,
       }),
     })
@@ -72,46 +64,40 @@ export default class FavoritesService {
       throw new Error(`Failed to create favorite list: ${response.statusText}`)
     }
 
-    const favoriteList = await response.json()
-
-    this.cacheData(favoriteList)
-
-    return favoriteList
+    return await response.json()
   }
 
-  updateFavoriteListById(listId, name, owner, restaurants = []) {
-    const list = {
-      id: listId,
-      name,
-      owner,
-      restaurants,
+  async updateFavoriteListById(listId, name, restaurants = []) {
+    const response = await authFetch(`${this.baseURL}/favorites/${listId}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        name,
+        restaurants,
+      }),
+    })
+
+    if (!response.ok) {
+      throw new Error(`Failed to update favorite list: ${response.statusText}`)
+    }
+  }
+
+  async getFavoriteListsByUserId(userId) {
+    const response = await fetch(`${this.baseURL}/unsecure/users/${userId}/favorites`, {
+      method: 'GET',
+    })
+
+    if (!response.ok) {
+      throw new Error(`Failed to get favorite list: ${response.statusText}`)
     }
 
-    this.updateListCache(list)
-  }
-
-  getFavoriteListsByUserId(userId) {
-    const data = this.getFromCache()
-    return data.filter((list) => list.owner.id === userId)
-  }
-
-  async renameList(listId, newName) {
-    const data = this.getFromCache()
-    const list = data.find((list) => list.id === listId)
-    if (!list) return data
-
-    list.name = newName?.trim() || list.name
-    await this.updateFavoriteListById(list.id, list.name, list.owner, list.restaurants)
-
-    return data
+    const data = await response.json()
+    return data.items
   }
 
   async deleteFavoriteListById(favoriteListId) {
-    const cachedData = this.getFromCache()
-    const newData = cachedData.filter((list) => list.id !== favoriteListId)
-
-    localStorage.setItem(this.cacheKey, JSON.stringify(newData))
-
     const response = await authFetch(`${this.baseURL}/favorites/${favoriteListId}`, {
       method: 'DELETE',
     })
@@ -122,78 +108,45 @@ export default class FavoritesService {
   }
 
   async addRestaurantToFavoriteList(restaurantId) {
-    this.selectedFavoriteList.restaurants.push({ id: restaurantId })
-    this.cacheCurrentFavoriteList(this.selectedFavoriteList)
-    await this.updateFavoriteListById(
-      this.selectedFavoriteList.id,
-      this.selectedFavoriteList.name,
-      this.selectedFavoriteList.owner,
-      this.selectedFavoriteList.restaurants,
+    const response = await authFetch(
+      `${this.baseURL}/favorites/${this.selectedFavoriteList.id}/restaurants`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          id: restaurantId,
+        }),
+      },
     )
+
+    if (!response.ok) {
+      throw new Error(`Failed to add restaurant: ${response.statusText}`)
+    } else {
+      this.selectedFavoriteList.restaurants.push({ id: restaurantId })
+      this.cacheCurrentFavoriteList(this.selectedFavoriteList)
+    }
   }
 
   async deleteRestaurantFromFavoriteList(restaurantId, listId = null) {
     if (!listId) listId = this.selectedFavoriteList.id
 
-    const cachedData = this.getFromCache()
-    const updatedList = cachedData.find((list) => list.id === listId)
-    updatedList.restaurants = updatedList.restaurants.filter(
-      (partialRestaurant) => partialRestaurant.id !== restaurantId,
+    const response = await authFetch(
+      `${this.baseURL}/favorites/${listId}/restaurants/${restaurantId}`,
+      { method: 'DELETE' },
     )
 
-    if (updatedList.id === this.selectedFavoriteList.id) {
-      this.selectedFavoriteList = updatedList
-      this.cacheCurrentFavoriteList(this.selectedFavoriteList)
+    if (!response.ok) {
+      throw new Error(`Failed to delete restaurant from favorite list: ${response.statusText}`)
+    } else {
+      if (listId === this.selectedFavoriteList.id) {
+        this.selectedFavoriteList = this.selectedFavoriteList.restaurants.filter(
+          (partialRestaurant) => partialRestaurant.id !== listId,
+        )
+        this.cacheCurrentFavoriteList(this.selectedFavoriteList)
+      }
     }
-
-    await this.updateFavoriteListById(
-      updatedList.id,
-      updatedList.name,
-      updatedList.owner,
-      updatedList.restaurants,
-    )
-  }
-
-  getFromCache() {
-    const cachedData = JSON.parse(localStorage.getItem(this.cacheKey))
-    if (cachedData) {
-      return cachedData
-    }
-    return null
-  }
-
-  async updateCache() {
-    let cachedData = this.getFromCache()
-    if (!cachedData) return
-
-    cachedData.map(async (list) => {
-      return await this.getFavoriteListById(list.id)
-    })
-
-    this.selectedFavoriteList = cachedData.find((list) => list.id === this.selectedFavoriteList.id)
-    this.cacheCurrentFavoriteList(this.selectedFavoriteList)
-  }
-
-  updateListCache(updatedList) {
-    const cachedData = JSON.parse(localStorage.getItem(this.cacheKey))
-    if (!cachedData) return
-
-    const newData = cachedData.map((list) => (list.id === updatedList.id ? updatedList : list))
-
-    localStorage.setItem(this.cacheKey, JSON.stringify(newData))
-  }
-
-  cacheData(data, isDefault = false) {
-    const cachedData = JSON.parse(localStorage.getItem(this.cacheKey))
-    let dataToCache = []
-
-    if (cachedData) dataToCache.push(...cachedData)
-    dataToCache.push({
-      ...data,
-      isDefault,
-    })
-
-    localStorage.setItem(this.cacheKey, JSON.stringify(dataToCache))
   }
 
   getCurrentFromCache() {
@@ -202,5 +155,10 @@ export default class FavoritesService {
 
   cacheCurrentFavoriteList(favoriteList) {
     localStorage.setItem(this.currentCacheKey, JSON.stringify(favoriteList))
+  }
+
+  clearCurrentFavoriteList() {
+    localStorage.removeItem(this.currentCacheKey)
+    this.selectedFavoriteList = null
   }
 }

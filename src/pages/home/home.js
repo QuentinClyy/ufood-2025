@@ -85,7 +85,7 @@ export default {
       return Math.ceil(this.restaurantsQty / this.perPage)
     },
     restaurantsQty() {
-      return this.filtered ? this.restaurantsListPaginated.length : this.restaurants.length
+      return this.filtered ? this.restaurantsList.length : this.restaurants.length
     },
     filtered() {
       return (
@@ -209,7 +209,10 @@ export default {
         this.restaurants.map((restaurant) => (restaurant.isFavorite = false))
         return
       }
-      this.favoriteList = await favoriteService.getOrCreateCurrentFavoriteList(this.user.email)
+      this.favoriteList = await favoriteService.getOrCreateCurrentFavoriteList(
+        this.user.id,
+        this.user.email,
+      )
       if (!this.favoriteList) return
 
       this.restaurants = this.restaurants.map((restaurant) => {
@@ -250,17 +253,25 @@ export default {
     async handleFavorite(restaurantId) {
       if (!restaurantId) return
 
-      this.favoriteList = favoriteService.getOrCreateCurrentFavoriteList(this.user.email)
+      this.favoriteList = favoriteService.getOrCreateCurrentFavoriteList(
+        this.user.id,
+        this.user.email,
+      )
 
-      this.restaurants.map(async (restaurant) => {
-        if (restaurant.id === restaurantId) {
-          restaurant.isFavorite = !restaurant.isFavorite
-          restaurant.isFavorite
-            ? await favoriteService.addRestaurantToFavoriteList(restaurantId)
-            : await favoriteService.deleteRestaurantFromFavoriteList(restaurantId)
-        }
-        return restaurant
-      })
+      try {
+        this.restaurants.map(async (restaurant) => {
+          if (restaurant.id === restaurantId) {
+            restaurant.isFavorite
+              ? await favoriteService.deleteRestaurantFromFavoriteList(restaurantId)
+              : await favoriteService.addRestaurantToFavoriteList(restaurantId)
+            restaurant.isFavorite = !restaurant.isFavorite
+          }
+          return restaurant
+        })
+      } catch (err) {
+        console.error('Could not add restaurant to favorites', err)
+        showToast('Could not add restaurant to favorites', 'error')
+      }
     },
     isOpenNow(openingHours) {
       const now = new Date()

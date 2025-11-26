@@ -6,10 +6,12 @@ import { router } from '@/router/index.js'
 import UserIcon from '@/assets/icons/user.icon.vue'
 import AuthModal from '@/components/modals/auth/auth.modal.vue'
 import { showToast } from '@/util/toast-manager.helper.js'
+import FavoritesService from '@/services/favorites.service.js'
 
 const userService = new UserService()
 const restaurantService = new RestaurantService()
 const authService = new AuthService()
+const favoriteService = new FavoritesService()
 
 export default {
   name: 'Navigation',
@@ -101,6 +103,7 @@ export default {
     },
     async logout() {
       await authService.logout()
+      await favoriteService.clearCurrentFavoriteList()
       this.userId = null
       this.user = null
       window.dispatchEvent(new Event('auth-updated'))

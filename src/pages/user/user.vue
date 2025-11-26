@@ -15,31 +15,45 @@
               <h1 class="text-3xl font-bold text-gray-900 dark:text-white truncate">
                 {{ user.name }}
               </h1>
-              <p class="mt-2 text-gray-600 dark:text-zinc-300">
-                Score :
-                <span class="font-semibold text-emerald-600 dark:text-emerald-400">
-                  {{ user.rating }}
-                </span>
-              </p>
+              <div class="mt-2 inline-flex gap-4">
+                <button
+                  v-if="!isCurrentUser"
+                  @click="handleFollow"
+                  class="inline-block rounded-lg px-4 py-2 text-sm font-semibold text-white shadow-sm cursor-pointer"
+                  :class="
+                    isFollowing ? 'bg-rose-700 hover:bg-rose-800' : 'bg-blue-600 hover:bg-blue-700'
+                  "
+                >
+                  {{ isFollowing ? 'Unfollow' : 'Follow' }}
+                </button>
+                <p class="mt-2 text-gray-600 dark:text-zinc-300">
+                  Score :
+                  <span class="font-semibold text-emerald-600 dark:text-emerald-400">
+                    {{ user.rating }}
+                  </span>
+                </p>
+              </div>
             </div>
 
-            <div
-              @click="openFollowersModal($event)"
-              class="flex flex-col items-center cursor-pointer"
-            >
-              <span class="text-xl font-semibold text-gray-900 dark:text-white">
-                {{ user.followers?.length || 0 }}
-              </span>
-              <p class="text-gray-600 dark:text-zinc-300">Abonnés</p>
-            </div>
-            <div
-              @click="openFollowingModal($event)"
-              class="flex flex-col items-center cursor-pointer"
-            >
-              <span class="text-xl font-semibold text-gray-900 dark:text-white">
-                {{ user.following?.length || 0 }}
-              </span>
-              <p class="text-gray-600 dark:text-zinc-300">Abonnements</p>
+            <div class="flex items-center justify-between gap-6">
+              <div
+                @click="openFollowersModal($event)"
+                class="flex flex-col items-center cursor-pointer"
+              >
+                <span class="text-xl font-semibold text-gray-900 dark:text-white">
+                  {{ user.followers?.length || 0 }}
+                </span>
+                <p class="text-gray-600 dark:text-zinc-300">Abonnés</p>
+              </div>
+              <div
+                @click="openFollowingModal($event)"
+                class="flex flex-col items-center cursor-pointer"
+              >
+                <span class="text-xl font-semibold text-gray-900 dark:text-white">
+                  {{ user.following?.length || 0 }}
+                </span>
+                <p class="text-gray-600 dark:text-zinc-300">Abonnements</p>
+              </div>
             </div>
           </div>
         </section>
@@ -98,7 +112,7 @@
                 <p>Aucune visite enregistrée.</p>
                 <a
                   href="/"
-                  class="mt-4 inline-block rounded-lg bg-blue-600 px-5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700"
+                  class="mt-4 inline-block rounded-lg bg-blue-600 px-5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 cursor-pointer"
                 >
                   Aller à l'accueil
                 </a>
@@ -161,9 +175,9 @@
                     v-else
                     v-model="editingListName"
                     class="px-2 py-1 text-sm rounded-xl border border-gray-300 dark:bg-zinc-800 dark:text-white dark:border-zinc-600"
-                    @keyup.enter="saveRenameList(list)"
+                    @keyup.enter="saveRenameList()"
                     @keyup.esc="cancelRenameList"
-                    @blur="saveRenameList(list)"
+                    @blur="saveRenameList()"
                     autofocus
                   />
                   <span
@@ -229,11 +243,14 @@
                 </div>
               </div>
             </div>
-            <div class="text-center text-gray-600 dark:text-zinc-400 mt-6">
-              <p v-if="favoriteLists.length === 0">Aucune liste de favoris.</p>
+            <div
+              v-if="favoriteLists.length === 0"
+              class="text-center text-gray-600 dark:text-zinc-400 mt-6"
+            >
+              <p>Aucune liste de favoris.</p>
               <a
                 href="/"
-                class="mt-4 inline-block rounded-lg bg-blue-600 px-5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700"
+                class="mt-4 inline-block rounded-lg bg-blue-600 px-5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 cursor-pointer"
               >
                 Aller à l'accueil
               </a>
