@@ -10,6 +10,7 @@ import FavoritesService from '@/services/favorites.service.js'
 import UserListModal from '@/components/modals/user-list/user-list.modal.vue'
 import AuthService from '@/services/auth.service.js'
 import { showToast } from '@/util/toast-manager.helper.js'
+import { getGravatarUrl } from '@/services/gravatar.service.js'
 
 const userService = new UserService()
 const visitService = new VisitsService()
@@ -28,10 +29,13 @@ export default {
       isFollowersModalOpen: false,
       isFollowing: false,
       isCurrentUser: false,
+      isAuthenticated: false,
       userList: [],
       userListTitle: '',
       selectedVisit: null,
       visitsExpanded: true,
+      visitCurrentPage: 0,
+      totalVisitPages: 0,
       restaurantsCache: new Map(),
       favoriteLists: [],
       expandedLists: {},
@@ -58,10 +62,16 @@ export default {
       immediate: true,
     },
   },
+  computed: {
+    gravatarUrl() {
+      return getGravatarUrl(this.user.email, 100)
+    },
+  },
   methods: {
     async init() {
       try {
         this.loading = true
+        this.isAuthenticated = await authService.isAuthenticated()
         await this.fetchData()
       } catch (e) {
         showToast('Error during user init', 'error')
@@ -97,7 +107,8 @@ export default {
           ? false
           : await userService.isFollowingUserById(this.user.id)
 
-        const visitResponse = await visitService.getVisits(this.user.id)
+        const visitResponse = await visitService.getVisitsByUserId(this.user.id)
+        this.totalVisitPages = Math.floor(visitResponse.total / 10)
         this.user.visits = await this.processVisits(visitResponse.items)
 
         await this.loadFavoritesLists()
@@ -118,6 +129,9 @@ export default {
         }
 
         const restaurant = await this.restaurantsCache.get(restaurantId)
+
+        if (visit.rating < 0) visit.rating = 0
+        if (visit.rating > 5) visit.rating = 5
 
         return {
           ...visit,
@@ -170,7 +184,7 @@ export default {
         this.user.id,
         this.user.email,
       )
-      this.selectedFavoriteListId = defaultList.id
+      if (this.isCurrentUser) this.selectedFavoriteListId = defaultList.id
       const lists = await favoritesService.getFavoriteListsByUserId(this.user.id)
 
       if (!lists) {
@@ -326,6 +340,18 @@ export default {
         )
         console.error(error)
       }
+    },
+    async handleNextVisit() {
+      this.visitCurrentPage++
+      const visitData = await visitService.getVisitsByUserId(this.user.id, this.visitCurrentPage)
+      this.totalVisitPages = Math.floor(visitData.total / 10)
+      this.user.visits = await this.processVisits(visitData.items)
+    },
+    async handlePrevVisit() {
+      this.visitCurrentPage--
+      const visitData = await visitService.getVisitsByUserId(this.user.id, this.visitCurrentPage)
+      this.totalVisitPages = Math.floor(visitData.total / 10)
+      this.user.visits = await this.processVisits(visitData.items)
     },
   },
   mounted() {

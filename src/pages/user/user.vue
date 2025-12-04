@@ -11,6 +11,7 @@
             class="h-20 rounded-xl border border-gray-200 bg-white p-4 shadow-sm animate-pulse dark:border-zinc-700 dark:bg-zinc-800"
           ></div>
           <div v-else class="flex justify-between items-center gap-6">
+            <img :src="gravatarUrl" alt="" class="w-20 h-20 rounded-full" />
             <div class="flex-grow min-w-0">
               <h1 class="text-3xl font-bold text-gray-900 dark:text-white truncate">
                 {{ user.name }}
@@ -70,7 +71,7 @@
           </div>
 
           <!-- If visits exist -->
-          <div v-if="visitsExpanded" class="mt-4">
+          <div v-if="visitsExpanded" class="mt-4 overflow-y-auto max-h-[60vh]">
             <div v-if="loading">
               <div class="space-y-4">
                 <div
@@ -87,7 +88,7 @@
                   <li
                     v-for="(visit, index) in user.visits"
                     :key="index"
-                    class="flex justify-between items-center rounded-xl border border-gray-200 bg-white p-4 shadow-sm hover:shadow-md transition dark:border-zinc-700 dark:bg-zinc-800 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:bg-gray-100/50 dark:hover:bg-zinc-700/50 cursor-pointer"
+                    class="flex justify-between items-center rounded-xl border border-gray-200 bg-white p-4 shadow-sm hover:shadow-md dark:border-zinc-700 dark:bg-zinc-800 transition duration-200 hover:-translate-y-0.5 hover:bg-gray-100/50 dark:hover:bg-zinc-700/50 cursor-pointer"
                     @click="goToRestaurant(visit.restaurant_id)"
                   >
                     <div>
@@ -96,7 +97,7 @@
                           {{ visit.restaurantName }}
                         </p>
                       </div>
-                      <rating :rating="visit.rating" :loading="loading" />
+                      <rating :rating="parseInt(visit.rating.toString()[0])" :loading="loading" />
                     </div>
                     <button
                       @click.stop="openVisitModal(visit, $event)"
@@ -119,6 +120,26 @@
               </div>
             </div>
           </div>
+          <section
+            class="relative overflow-hidden rounded-3xl from-gray-50 via-white to-gray-50 dark:from-zinc-900 dark:via-zinc-900 dark:to-zinc-800 shadow-sm"
+          >
+            <div class="mt-8 flex justify-center space-x-2">
+              <button
+                @click="handlePrevVisit"
+                :class="{ 'opacity-50 pointer-events-none': visitCurrentPage === 1 }"
+                class="px-4 py-2 rounded-full border border-gray-400 bg-gray-100 dark:border-gray-700 dark:bg-gray-700 dark:text-white text-gray-900 cursor-pointer"
+              >
+                Prev
+              </button>
+              <button
+                @click="handleNextVisit"
+                :class="{ 'opacity-50 pointer-events-none': visitCurrentPage === totalVisitPages }"
+                class="px-4 py-2 rounded-full border border-gray-400 bg-gray-100 dark:border-gray-700 dark:bg-gray-700 dark:text-white text-gray-900 cursor-pointer"
+              >
+                Next
+              </button>
+            </div>
+          </section>
         </section>
 
         <!--Liste de favoris-->
@@ -260,7 +281,7 @@
       </template>
       <div v-else class="flex flex-col items-center justify-between">
         <div class="text-center text-xl font-bold text-gray-600 dark:text-zinc-400 mt-20">
-          <p v-if="!isCurrentUser">L'utilisateur n'existe pas</p>
+          <p v-if="isAuthenticated">L'utilisateur n'existe pas</p>
           <p v-else>Vous n'êtes pas connecté, veuillez vous connecter pour voir votre profil</p>
         </div>
         <router-link to="/">

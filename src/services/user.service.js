@@ -15,6 +15,24 @@ export default class UserService {
     return await response.json()
   }
 
+  // Would be better to have return user email and user name with visit
+  async getPartialUserById(userId) {
+    const response = await authFetch(`${this.baseURL}/unsecure/users/${userId}`, {
+      method: 'GET',
+    })
+
+    if (!response.ok) {
+      return null
+    }
+
+    const user = await response.json()
+    return {
+      id: userId,
+      email: user.email,
+      name: user.name,
+    }
+  }
+
   async getUsers(searchQuery = null) {
     const response = await authFetch(
       `${this.baseURL}/users${searchQuery ? `?q=${searchQuery}` : ''}`,

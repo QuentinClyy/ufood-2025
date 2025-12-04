@@ -2,7 +2,7 @@
   <header class="sticky top-0 z-50 bg-white/80 dark:bg-zinc-900/80 backdrop-blur">
     <nav class="w-full px-4 sm:px-6">
       <div class="flex h-14 items-center justify-between">
-        <div class="flex w-1/3 gap-3">
+        <div class="flex md:w-1/2 lg:w-1/3 gap-3">
           <button
             class="md:hidden inline-flex items-center justify-center rounded-xl p-2 hover:bg-gray-100/50 dark:hover:bg-zinc-800 focus:outline-none focus-visible:ring focus-visible:ring-indigo-500 text-gray-900 dark:text-zinc-100 cursor-pointer"
             :aria-expanded="hamburgerOpen ? 'true' : 'false'"
@@ -70,7 +70,7 @@
                 </span>
                 <ul class="py-1">
                   <li
-                    v-for="item in restaurantsList.slice(0, 10)"
+                    v-for="item in restaurantsList.slice(0, 5)"
                     :key="item.id"
                     class="px-5 py-2 text-sm text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-zinc-700 cursor-pointer"
                     @click="goTo(item.id, 'restaurant')"
@@ -91,7 +91,7 @@
                 </span>
                 <ul class="py-1">
                   <li
-                    v-for="item in users.slice(0, 10)"
+                    v-for="item in users.slice(0, 5)"
                     :key="item.id"
                     class="px-5 py-2 text-sm text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-zinc-700 cursor-pointer"
                     @click="goTo(item.id, 'user')"
@@ -116,7 +116,7 @@
           <RouterLink
             v-if="user"
             :to="`/user/me`"
-            class="hidden sm:inline-flex items-center gap-2 rounded-xl px-3 py-1.5 text-sm hover:bg-gray-100/50 dark:hover:bg-zinc-800 text-gray-900 dark:text-zinc-100"
+            class="hidden md:inline-flex items-center gap-2 rounded-xl px-3 py-1.5 text-sm hover:bg-gray-100/50 dark:hover:bg-zinc-800 text-gray-900 dark:text-zinc-100"
           >
             <UserIcon />
             <span>{{ user.name || 'Utilisateur' }}</span>
@@ -202,6 +202,14 @@
           </div>
 
           <div class="flex justify-between">
+            <RouterLink
+              v-if="user"
+              :to="`/user/me`"
+              class="inline-flex items-center gap-2 rounded-xl px-3 py-1.5 text-sm hover:bg-gray-100/50 dark:hover:bg-zinc-800 text-gray-900 dark:text-zinc-100"
+            >
+              <UserIcon />
+              <span>{{ user.name || 'Utilisateur' }}</span>
+            </RouterLink>
             <button
               class="inline-flex gap-2 rounded-xl border border-gray-300/80 dark:border-zinc-700 px-3 py-1.5 text-sm font-medium focus:outline-none focus-visible:ring focus-visible:ring-indigo-500 text-gray-900 dark:text-zinc-100 cursor-pointer"
               :class="

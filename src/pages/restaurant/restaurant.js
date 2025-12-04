@@ -15,6 +15,9 @@ import VisitModal from '@/components/modals/visit/visit.modal.vue'
 import FavoritesService from '@/services/favorites.service.js'
 import AuthService from '@/services/auth.service.js'
 import { showToast } from '@/util/toast-manager.helper.js'
+import UserService from '@/services/user.service.js'
+import { getGravatarUrl } from '@/services/gravatar.service.js'
+import { router } from '@/router/index.js'
 
 const googleMapsApiKey = import.meta.env.VITE_APP_GOOGLE_MAPS_API_KEY
 
@@ -22,6 +25,7 @@ const restaurantService = new RestaurantService()
 const visitsService = new VisitsService()
 const favoritesService = new FavoritesService()
 const authService = new AuthService()
+const userService = new UserService()
 
 export default {
   name: 'Restaurant',
@@ -54,6 +58,10 @@ export default {
         longitude: null,
       },
       restaurant: {},
+      visits: [],
+      visitCurrentPage: 0,
+      totalVisitPages: 0,
+      usersCache: new Map(),
     }
   },
 
@@ -114,12 +122,56 @@ export default {
     async fetchRestaurant() {
       const id = this.$route.params.id
 
-      const data = await restaurantService.getRestaurantById(id)
-      if (data) {
-        this.restaurant = data
+      const restaurantData = await restaurantService.getRestaurantById(id)
+      if (restaurantData) {
+        this.restaurant = restaurantData
         this.isFavorite = favoritesService.isInCurrentFavoriteList(id)
         this.selectedListName = favoritesService.getCurrentFavoriteListName()
       }
+
+      await this.processVisits()
+    },
+
+    async processVisits() {
+      const visitData = await visitsService.getVisitsByRestaurantId(
+        this.restaurant.id,
+        this.visitCurrentPage,
+      )
+      if (!visitData) {
+        return
+      }
+
+      const visits = visitData.items
+      this.totalVisitPages = Math.floor(visitData.total / 10)
+
+      const visitPromises = visits.map(async (visit) => {
+        const userId = visit.user_id
+
+        if (userId === 'undefined' || userId === 'null') return visit //Why do i need to do that, shitty api
+
+        if (!this.usersCache.has(userId)) {
+          const userPromise = userService.getPartialUserById(visit.user_id)
+          this.usersCache.set(userId, userPromise)
+        }
+
+        const user = await this.usersCache.get(userId)
+
+        if (!user) return visit
+
+        if (visit.rating < 0) visit.rating = 0
+        if (visit.rating > 5) visit.rating = 5
+
+        return {
+          ...visit,
+          user: {
+            id: user.id,
+            name: user.name,
+            email: user.email,
+          },
+        }
+      })
+
+      this.visits = await Promise.all(visitPromises)
     },
 
     async handleFavorite() {
@@ -178,6 +230,24 @@ export default {
         showToast('Error creating visit', 'error')
         console.error('Error creating visit:', error)
       }
+    },
+
+    gravatarUrl(userEmail) {
+      return getGravatarUrl(userEmail, 100)
+    },
+
+    goToUser(userId) {
+      router.push(`/user/${userId}`)
+    },
+
+    async handleNextVisit() {
+      this.visitCurrentPage++
+      await this.processVisits()
+    },
+
+    async handlePrevVisit() {
+      this.visitCurrentPage--
+      await this.processVisits()
     },
   },
 

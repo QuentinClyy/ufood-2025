@@ -301,6 +301,68 @@
         </div>
       </section>
 
+      <!-- Review sections -->
+      <div
+        class="mt-6 rounded-2xl border border-gray-200/70 bg-white/80 p-6 shadow-sm backdrop-blur-md dark:border-zinc-700/70 dark:bg-zinc-900/70"
+      >
+        <h2 class="text-2xl mb-2 font-bold text-gray-900 dark:text-white">Visites</h2>
+        <div class="pr-2 space-y-3">
+          <div v-if="loading">
+            <span
+              v-for="i in 6"
+              :key="i"
+              class="flex flex-col h-20 my-3 w-full rounded-xl border border-gray-200 bg-white dark:border-zinc-700 dark:bg-zinc-800 animate-pulse"
+            />
+          </div>
+          <div
+            v-else
+            v-for="visit in visits"
+            :key="visit.id"
+            :class="{ 'pointer-events-none': !visit.user }"
+            @click="goToUser(visit.user.id)"
+            class="flex justify-between p-4 rounded-xl border border-gray-200 bg-white dark:border-zinc-700 dark:bg-zinc-800 gap-6 transition duration-200 hover:shadow-md hover:-translate-y-0.5 hover:bg-gray-100/50 dark:hover:bg-zinc-700/50 cursor-pointer"
+          >
+            <div class="flex gap-3">
+              <div v-if="visit.user" class="flex items-center gap-2">
+                <img :src="gravatarUrl(visit.user.email)" alt="" class="w-10 h-10 rounded-full" />
+                <p class="text-sm text-gray-900 dark:text-white font-medium">
+                  {{ visit.user.name }}
+                </p>
+              </div>
+              <div class="flex flex-col">
+                <p class="text-xs text-gray-500 dark:text-gray-400">
+                  {{ new Date(visit.date).toLocaleDateString() }}
+                </p>
+                <p class="text-sm text-gray-700 dark:text-gray-300 mt-2">
+                  {{ visit.comment }}
+                </p>
+              </div>
+            </div>
+            <Rating :rating="visit.rating" />
+          </div>
+        </div>
+        <section
+          class="relative overflow-hidden rounded-3xl from-gray-50 via-white to-gray-50 dark:from-zinc-900 dark:via-zinc-900 dark:to-zinc-800 shadow-sm"
+        >
+          <div class="mt-8 flex justify-center space-x-2">
+            <button
+              @click="handlePrevVisit"
+              :class="{ 'opacity-50 pointer-events-none': visitCurrentPage === 1 }"
+              class="px-4 py-2 rounded-full border border-gray-400 bg-gray-100 dark:border-gray-700 dark:bg-gray-700 dark:text-white text-gray-900 cursor-pointer"
+            >
+              Prev
+            </button>
+            <button
+              @click="handleNextVisit"
+              :class="{ 'opacity-50 pointer-events-none': visitCurrentPage === totalVisitPages }"
+              class="px-4 py-2 rounded-full border border-gray-400 bg-gray-100 dark:border-gray-700 dark:bg-gray-700 dark:text-white text-gray-900 cursor-pointer"
+            >
+              Next
+            </button>
+          </div>
+        </section>
+      </div>
+
       <!-- Map section -->
       <section class="mt-10" v-if="!loading">
         <div class="flex items-center justify-between mb-6">

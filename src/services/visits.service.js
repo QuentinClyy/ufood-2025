@@ -5,8 +5,25 @@ export default class VisitsService {
     this.baseURL = import.meta.env.VITE_APP_API_URL
   }
 
-  async getVisits(userId) {
-    const response = await authFetch(`${this.baseURL}/users/${userId}/restaurants/visits`)
+  async getVisitsByUserId(userId, page = 0) {
+    const response = await authFetch(
+      `${this.baseURL}/users/${userId}/restaurants/visits?page=${page}`,
+    )
+
+    return await response.json()
+  }
+
+  async getVisitsByRestaurantId(restaurantId, page = 0) {
+    const response = await fetch(
+      `${this.baseURL}/unsecure/restaurants/${restaurantId}/visits?page=${page}`,
+      {
+        method: 'GET',
+      },
+    )
+
+    if (!response.ok) {
+      throw new Error(`Failed to fetch visits for restaurant ${restaurantId}`)
+    }
 
     return await response.json()
   }
