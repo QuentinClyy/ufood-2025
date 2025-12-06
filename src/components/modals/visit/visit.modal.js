@@ -74,6 +74,12 @@ export default {
     async handleSubmit() {
       if (!this.isFormValid || this.isSubmitting) return
 
+      const todayStr = new Date().toISOString().split('T')[0]
+      if (this.formData.date > todayStr) {
+        showToast('La date ne peut pas être dans le futur', 'error')
+        return
+      }
+
       this.isSubmitting = true
 
       try {

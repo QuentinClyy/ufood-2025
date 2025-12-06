@@ -47,21 +47,49 @@ export default {
       this.isLogin = !this.isLogin
       this.errorMessage = ''
     },
+    validateForm() {
+      if (!this.formData.email || !this.formData.password) {
+        this.errorMessage = 'Veuillez remplir tous les champs obligatoires.'
+        return false
+      }
+
+      if (!this.isLogin && !this.formData.name) {
+        this.errorMessage = 'Veuillez remplir tous les champs obligatoires.'
+        return false
+      }
+
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+      if (!emailRegex.test(this.formData.email)) {
+        this.errorMessage = 'Veuillez entrer une adresse courriel valide.'
+        return false
+      }
+
+      if (this.formData.password.length < 6) {
+        this.errorMessage = 'Le mot de passe doit contenir au moins 6 caractères.'
+        return false
+      }
+
+      if (!this.isLogin && this.formData.password !== this.formData.confirmPassword) {
+        this.errorMessage = 'Les mots de passe ne correspondent pas.'
+        return false
+      }
+
+      return true
+    },
     async handleSubmit() {
       this.isSubmitting = true
       this.errorMessage = ''
+
+      if (!this.validateForm()) {
+        this.isSubmitting = false
+        return
+      }
 
       try {
         let user
         if (this.isLogin) {
           user = await authService.login(this.formData.email, this.formData.password)
         } else {
-          if (this.formData.password !== this.formData.confirmPassword) {
-            this.errorMessage = 'Les mots de passe ne correspondent pas.'
-            this.isSubmitting = false
-            return
-          }
-
           user = await authService.signup(
             this.formData.name,
             this.formData.email,
