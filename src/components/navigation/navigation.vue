@@ -51,14 +51,30 @@
             <span class="font-semibold tracking-tight select-none">UFood</span>
           </RouterLink>
 
-          <div class="mx-4 w-full hidden md:block search-container">
-            <input
-              v-model="searchTerm"
-              placeholder="Search..."
-              class="w-full rounded-2xl bg-gradient-to-r dark:from-gray-700 dark:to-gray-700 px-5 py-2 text-sm font-semibold dark:text-white shadow-sm from-white to-zinc-100 text-gray-900"
-              @input="search($event)"
-              @focus="showSearchResults = true"
-            />
+          <div class="mx-4 w-full hidden md:block search-container relative">
+            <div
+              class="relative w-full rounded-2xl bg-gradient-to-r dark:from-gray-700 dark:to-gray-700 shadow-sm from-white to-zinc-100"
+            >
+              <input
+                type="text"
+                class="absolute inset-0 w-full h-full rounded-2xl px-5 py-2 text-sm font-semibold text-gray-400 bg-transparent border-none pointer-events-none"
+                :value="
+                  suggestion && searchTerm
+                    ? searchTerm + suggestion.substring(searchTerm.length)
+                    : ''
+                "
+                disabled
+              />
+              <input
+                v-model="searchTerm"
+                placeholder="Search..."
+                class="relative z-10 w-full h-full rounded-2xl px-5 py-2 text-sm font-semibold dark:text-white text-gray-900 bg-transparent focus:outline-none"
+                @input="search($event)"
+                @focus="showSearchResults = true"
+                @keydown.tab="acceptSuggestion"
+                @keydown.right="acceptSuggestion"
+              />
+            </div>
 
             <div
               v-if="shouldShowSearchResults"

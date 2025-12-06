@@ -25,6 +25,7 @@ export default {
       users: [],
       hamburgerOpen: false,
       searchTerm: null,
+      suggestion: '',
       showSearchResults: false,
       isAuthModalOpen: false,
     }
@@ -54,9 +55,11 @@ export default {
   mounted() {
     this.init()
     document.addEventListener('click', this.handleClickOutside)
+    window.addEventListener('auth-updated', this.onAuthUpdated)
   },
   beforeUnmount() {
     document.removeEventListener('click', this.handleClickOutside)
+    window.removeEventListener('auth-updated', this.onAuthUpdated)
   },
   methods: {
     async init() {
@@ -64,6 +67,17 @@ export default {
       if (this.user) {
         this.userId = this.user.id
         this.isAuthenticated = await authService.isAuthenticated()
+      }
+      await this.fetchData()
+    },
+    async onAuthUpdated() {
+      this.user = authService.getCurrentUser()
+      if (this.user) {
+        this.userId = this.user.id
+        this.isAuthenticated = await authService.isAuthenticated()
+      } else {
+        this.userId = null
+        this.isAuthenticated = false
       }
       await this.fetchData()
     },
@@ -113,6 +127,31 @@ export default {
       if (this.shouldShowSearchResults) await this.fetchData()
       this.searchTerm = event.target.value
       this.showSearchResults = true
+      this.updateSuggestion()
+    },
+    updateSuggestion() {
+      this.suggestion = ''
+      if (!this.searchTerm) return
+
+      const term = this.searchTerm.toLowerCase()
+
+      const restaurant = this.restaurants.find((r) => r.name.toLowerCase().startsWith(term))
+      if (restaurant) {
+        this.suggestion = restaurant.name
+        return
+      }
+
+      const user = this.users.find((u) => u.name.toLowerCase().startsWith(term))
+      if (user) {
+        this.suggestion = user.name
+      }
+    },
+    acceptSuggestion(event) {
+      if (this.suggestion && this.searchTerm) {
+        event.preventDefault()
+        this.searchTerm = this.suggestion
+        this.suggestion = ''
+      }
     },
     handleClickOutside(event) {
       const searchContainer = event.target.closest('.search-container')

@@ -66,6 +66,7 @@ export default {
       selectedRestaurantForVisit: null,
       favoriteList: null,
       showMap: false,
+      suggestion: '',
     }
   },
   mounted() {
@@ -226,7 +227,26 @@ export default {
     },
     search(event) {
       this.searchTerm = event.target.value
+      this.updateSuggestion()
       if (this.currentPage !== 1) router.push({ query: { page: 1 } })
+    },
+    updateSuggestion() {
+      this.suggestion = ''
+      if (!this.searchTerm) return
+
+      const term = this.searchTerm.toLowerCase()
+      const restaurant = this.restaurants.find((r) => r.name.toLowerCase().startsWith(term))
+
+      if (restaurant) {
+        this.suggestion = restaurant.name
+      }
+    },
+    acceptSuggestion(event) {
+      if (this.suggestion && this.searchTerm) {
+        event.preventDefault()
+        this.searchTerm = this.suggestion
+        this.suggestion = ''
+      }
     },
     toggleGenreFilter(genre) {
       const index = this.selectedGenres.indexOf(genre)

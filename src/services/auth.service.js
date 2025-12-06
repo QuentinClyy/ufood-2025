@@ -54,8 +54,13 @@ export default class AuthService {
     const user = data.user || data
     if (data.token) {
       localStorage.setItem(this.tokenCacheKey, data.token)
+    } else {
+      return await this.login(email, password)
     }
     localStorage.setItem(this.currentUserCacheKey, JSON.stringify(user))
+
+    currentUser.value = user
+
     return user
   }
 
