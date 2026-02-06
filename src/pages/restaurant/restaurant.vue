@@ -347,14 +347,14 @@
           <div class="mt-8 flex justify-center space-x-2">
             <button
               @click="handlePrevVisit"
-              :class="{ 'opacity-50 pointer-events-none': visitCurrentPage === 1 }"
+              :class="{ 'opacity-50 pointer-events-none': visitCurrentPage <= 0 }"
               class="px-4 py-2 rounded-full border border-gray-400 bg-gray-100 dark:border-gray-700 dark:bg-gray-700 dark:text-white text-gray-900 cursor-pointer"
             >
               Prev
             </button>
             <button
               @click="handleNextVisit"
-              :class="{ 'opacity-50 pointer-events-none': visitCurrentPage === totalVisitPages }"
+              :class="{ 'opacity-50 pointer-events-none': visitCurrentPage >= totalVisitPages }"
               class="px-4 py-2 rounded-full border border-gray-400 bg-gray-100 dark:border-gray-700 dark:bg-gray-700 dark:text-white text-gray-900 cursor-pointer"
             >
               Next

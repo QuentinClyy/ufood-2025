@@ -241,11 +241,13 @@ export default {
     },
 
     async handleNextVisit() {
+      if (this.visitCurrentPage >= this.totalVisitPages) return
       this.visitCurrentPage++
       await this.processVisits()
     },
 
     async handlePrevVisit() {
+      if (this.visitCurrentPage <= 0) return
       this.visitCurrentPage--
       await this.processVisits()
     },

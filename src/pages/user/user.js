@@ -342,12 +342,14 @@ export default {
       }
     },
     async handleNextVisit() {
+      if (this.visitCurrentPage >= this.totalVisitPages) return
       this.visitCurrentPage++
       const visitData = await visitService.getVisitsByUserId(this.user.id, this.visitCurrentPage)
       this.totalVisitPages = Math.floor(visitData.total / 10)
       this.user.visits = await this.processVisits(visitData.items)
     },
     async handlePrevVisit() {
+      if (this.visitCurrentPage === 0) return
       this.visitCurrentPage--
       const visitData = await visitService.getVisitsByUserId(this.user.id, this.visitCurrentPage)
       this.totalVisitPages = Math.floor(visitData.total / 10)
