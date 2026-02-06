@@ -2,6 +2,8 @@
 
 Application web Vue.js pour la gestion et la recherche de restaurants.
 
+Pour accéder à l'application -> [UFood - Déploiement](https://ufood-2025.vercel.app/)
+
 ## Configuration
 
 ### 1. Créer le fichier de configuration
